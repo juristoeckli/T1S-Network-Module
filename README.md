@@ -9,7 +9,10 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 | Breakaway power addon | 23 × 93 mm | [KiCad project](hardware/T1S_W5500_Lite.kicad_pro) · [Schematic](hardware/T1S_W5500_Lite.kicad_sch) · [Gerber and drill ZIP](hardware/T1S_W5500_Lite_bare_PCB.zip) · [BOM](hardware/bom.csv) |
 | Prototype A without power extraction | 23 × 35 mm | [KiCad and fabrication files](hardware/end_only/prototype/README.md) |
 
-<img src="hardware/kicad/board_layout_render.png" alt="Top copper and silkscreen of the board with the breakaway addon" width="190">
+| Original W5500 Lite module | T1S Network Module with breakaway addon |
+| --- | --- |
+| <a href="https://www.berrybase.de/en/w5500-spi-ethernet-module"><img src="https://www.berrybase.de/media/5e/97/aa/1729589030/W5500SPIEthernetModul-144081.webp?ts=1750361868" alt="BerryBase MO-W5500 SPI Ethernet module" width="260"></a> | <img src="hardware/kicad/board_layout_render.png" alt="Top view of the T1S PCB with matching red solder mask on the main board and addon" width="170"> |
+| [Product photo from BerryBase](https://www.berrybase.de/en/w5500-spi-ethernet-module) | KiCad render |
 
 ## Power addon
 

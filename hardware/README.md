@@ -144,4 +144,4 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 - USR-ES1/W5500 Lite dimensions: https://www.pusr.com/download/datasheet/USR-ES1_datasheet.pdf
 - Abracon ABM8G-25.000MHZ-D4Y-T crystal specifications: https://abracon.com/parametric/crystals/ABM8G-25.000MHZ-D4Y-T
 - Murata 15 pF C0G capacitor part list: https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/static-model/component-list-s-mlcc-2608.ashx?cvid=20261106010000000000&la=en-us
-- User-supplied W5500 Lite module photos: `../.codex-attachments/2becb692-ac47-4412-8360-02d386a85e01/`
+- W5500 Lite reference photo: [BerryBase MO-W5500 product listing](https://www.berrybase.de/en/w5500-spi-ethernet-module)
