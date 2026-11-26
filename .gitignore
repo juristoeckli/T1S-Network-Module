@@ -21,6 +21,7 @@ __pycache__/
 **/fabrication/
 /hardware/kicad/*
 !/hardware/kicad/board_layout_render.png
+!/hardware/kicad/board_3d_render.png
 
 # OS metadata
 Thumbs.db

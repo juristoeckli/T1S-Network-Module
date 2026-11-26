@@ -14,6 +14,10 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 | <a href="https://www.berrybase.de/en/w5500-spi-ethernet-module"><img src="https://www.berrybase.de/media/5e/97/aa/1729589030/W5500SPIEthernetModul-144081.webp?ts=1750361868" alt="BerryBase MO-W5500 SPI Ethernet module" width="260"></a> | <img src="hardware/kicad/board_layout_render.png" alt="Top view of the T1S PCB with matching red solder mask on the main board and addon" width="170"> |
 | [Product photo from BerryBase](https://www.berrybase.de/en/w5500-spi-ethernet-module) | KiCad render |
 
+### 3D view
+
+![Angled KiCad render of the bare red PCB, showing the main board, perforated neck, and power addon](hardware/kicad/board_3d_render.png)
+
 ## Power addon
 
 | Connector | Function |
