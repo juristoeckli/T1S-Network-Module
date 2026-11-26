@@ -7,7 +7,7 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 | Variant | Size | Files |
 | --- | --- | --- |
 | Breakaway power addon | 23 × 71 mm joined | [KiCad project](hardware/T1S_W5500_Lite.kicad_pro) · [Schematic](hardware/T1S_W5500_Lite.kicad_sch) · [Gerber and drill ZIP](hardware/T1S_W5500_Lite_bare_PCB.zip) · [BOM](hardware/bom.csv) |
-| Prototype A without power extraction | 23 × 35 mm | [KiCad and fabrication files](hardware/end_only/prototype/README.md) |
+| Archived Prototype A without power extraction | 23 × 35 mm | [Original KiCad and fabrication files](hardware/end_only/prototype/README.md) |
 
 | Original W5500 Lite module | T1S Network Module with breakaway addon |
 | --- | --- |
@@ -34,6 +34,10 @@ Populated view with representative component models. The optional buck module so
 ## Main board power header
 
 J16 is a 2.54 mm header that exposes the main board’s host supply for bench access. Pin 1 is marked `GND` and pin 2 is marked `3V3`.
+
+## Bus termination
+
+For a physical T1S segment end, fit **R5 (100 Ω, 1%, 1206)** on the underside. Leave R5 unpopulated for a drop node. C12 blocks steady bus DC from the termination branch.
 
 ## Power addon
 

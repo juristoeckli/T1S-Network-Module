@@ -2,18 +2,18 @@
 
 ## Power addon prototype files
 
-The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body is shorter than the 23 × 35 mm main PCB. The 3 mm neck has five 0.6 mm nonplated perforations. The addon is 34.5 mm long measured from the snap line. Confirm the snap-off geometry with the board shop.
+The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body is shorter than the 23 × 35 mm main PCB. The 3 mm neck has six 0.6 mm nonplated perforations with a clear center corridor for the T1S pair. The addon is 34.5 mm long measured from the snap line. Confirm the snap-off geometry with the board shop.
 
 - [Editable KiCad project](T1S_W5500_Lite.kicad_pro) · [schematic](T1S_W5500_Lite.kicad_sch) · [visual schematic](kicad/T1S_W5500_Lite.svg)
 - [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
-J9 is the termination selector called JTERM in the design notes. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the filtered bus rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article. The LAN8651 bypass layout uses the shared capacitor banks described below. The separate [Prototype A](end_only/prototype/README.md) uses dedicated local bypass pairs and has no addon.
+For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the filtered bus rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article. The LAN8651 bypass layout uses the shared capacitor banks described below. The archived [Prototype A](end_only/prototype/README.md) uses dedicated local bypass pairs and has no addon.
 
 ### Through-hole assembly
 
 - Install J1 and J2 on the bottom with the long pins facing the ESP socket. Pin spacing, hole positions, and pin assignments match the preceding layout.
-- Install J3–J6, J8, J9, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s R6, C13, and C14 and the main board’s small bypass components on the bottom.
+- Install J3–J6, J8, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s R6, C13, and C14 and the main board’s small bypass components on the bottom.
 - J10 parallels J3, J11 parallels J4, J12 parallels J5, and J13 parallels J6. Both pins match their terminal's numbering and carry the same voltage.
 - J16 exposes the host supply on the main board. Its labeled pins are 1 (`GND`) and 2 (`3V3`).
 - J5 faces J3 across the breakaway so a cable can link the two terminals after separation. J4 aligns with J5 at the far end, and J6 faces left. The J8 socket runs along the left edge. Check the buck module’s installed body clearance separately from the socket footprint.
@@ -72,9 +72,11 @@ Host and support nets:
 
 ### 10BASE-T1S bus interface
 
-At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling capacitors. The 100 V rating gives margin for the 24 V differential DC bus while maintaining the required AC data path. Route the differential pair as short, length-matched, impedance-controlled traces to a centered two-pin field connector. Use a 2-pin pluggable terminal block footprint for the first layout; the final connector part depends on enclosure access and cable termination.
+At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling capacitors. The main pair stays on the front copper through the coupling capacitors, choke, in-line ESD pads and J10 to J3. The copper pours have a cutout under the bus section. The addon trunk runs on the bottom through the breakaway, with short inner-layer branches to preserve J5’s facing pin order. The `T1S MDI` net class identifies these pairs in KiCad. Have the fabricator review the actual stackup against the 100 Ω differential target. The current geometry has no measured impedance result. [Microchip AN6174](https://www.microchip.com/en-us/application-notes/an6174)
 
-Use the current Microchip AN1718 BIN as the starting point for line-side layout and protection. The 3-pin jumper selects a **single 100 Ω differential end resistor** through C12, a 100 nF, 100 V DC-blocking capacitor. Shunt 1–2 = termination ON; 2–3 = OFF/park. This prevents the termination from drawing steady current from a 24 V differential bus. The single-resistor arrangement is a simplified variant of AN1718's Minimal BIN (two 49.9 Ω legs to ground with series capacitors); it does not reproduce AN1718's common-mode loading. Leave the jumper OFF except at a segment endpoint. If matching Microchip's Minimal/Optimized BIN is required, replace this circuit with the two-leg termination from AN1718 before release.
+The CAD copper-length difference is 0.09 mm from U1 to J3 and under 0.01 mm on the J3-to-J4 trunk. Both crystal traces stay on the front and run directly from U1 to Y1 in about 4.4 and 5.1 mm.
+
+R5 provides **100 Ω differential end termination** in series with C12, a 100 nF, 100 V DC-blocking capacitor. Populate R5 only for a physical segment end. The single-resistor implementation is a simplified differential termination. AN1718 describes split termination and common-mode options for systems that require them. [Microchip AN1718](https://www.microchip.com/en-us/application-notes/an1718)
 
 The connector ESD suppressors D1/D2 are rated for 50 V DC, above the stated 24 V bus voltage. Keep the maximum steady bus voltage, including supply tolerance, below that rating. The bus and output terminals are not surge-protected power inputs; validate the injector, cable, transients, and ESD protection for the actual installation. The interface itself remains powered from the host header. The discrete inductor extraction branch is application-specific and needs bench validation for data integrity, heating, and output voltage before use.
 
@@ -83,7 +85,7 @@ Reserve footprints for the remaining Microchip AN1718 bus interface network:
 - Low-capacitance ESD protection adjacent to the connector.
 - Optional common-mode choke footprint, with 0 Ω bypass footprints so it can be omitted during EMC tuning.
 - Optional 10 kΩ common-mode damping resistors.
-- **Bus-end termination selector:** C12 (100 nF, 100 V) is in series with R_TERM (100 Ω, 1%) from `TERM_SW` to `T1S_N`. JP_TERM pins are 1=`T1S_P`, 2=`TERM_SW`, 3=NC/park. Shunt **1–2 = termination ON**; **2–3 = OFF/park**. Keep OFF by default; use termination only at the two physical ends of the segment.
+- **Bus-end termination.** C12 (100 nF, 100 V) and R5 (100 Ω, 1%) are in series across the pair. Use the R5 population option at the two physical ends of a segment.
 
 Per Microchip's layout guide, place the ESD parts at the connector, keep the PHY-to-connector pair short and matched, and minimize ground copper under the common-mode choke. Termination and protection parts should be selected against the cable, surge, ESD, and EMC requirements of the final installation.
 
@@ -110,13 +112,12 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | C1, C2 | Murata GRM1555C1H150JA01, 15 pF C0G, 50 V, 0402 | 0402 | Fit; prototype candidate, confirm loaded frequency |
 | C_PWR | Reference-schematic 10 µF/0.1 µF/0.01 µF network | 0402–0805 | Fit as shown in LAN8651 reference |
 | FB1 | Ferrite bead, optional | 0603 | DNP initially unless needed by reference/layout |
-| C10, C11 | Murata GRM21BR72A104KAC4, 100 nF, 100 V, X7R | 0805 | Fit; PHY AC coupling |
+| C10, C11 | TDK C1608X7S2A104M080AE, 100 nF, 100 V, X7S | 0603 | PHY AC coupling |
 | C12 | Murata GRM188R72A104MA35D, 100 nF, 100 V, X7R | 0603 | Fit; series DC block for R_TERM |
 | D1, D2 | Panasonic EZAEG3W11AV, 50 V rated ESD suppressor | 0603 | Fit; verify bus transients stay within rating |
 | L_CMC | Common-mode choke | 4-pad SMD | Optional / tune |
 | R_CM1, R_CM2 | 10 kΩ | 1206 | Optional / tune |
 | R5 / R_TERM | Yageo RC1206FR-07100RL, 100 Ω, 1%, 0.25 W | 1206 | End nodes only; AC-coupled through C12 |
-| JTERM / JP_TERM | 1×3 pin header, 2.54 mm, plus shunt | Through-hole | Pin 1 T1S_P, pin 2 TERM_SW, pin 3 NC/park; C12 + R5 are in series to T1S_N; default shunt 2–3 (OFF) |
 | J3 | Phoenix Contact 1984617, PT 1,5/2-3,5-H, 2-position 3.5 mm pitch | Through-hole | Fit; confirm enclosure |
 | J4 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S IN on snap-off tab |
 | J5 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S THROUGH on snap-off tab |

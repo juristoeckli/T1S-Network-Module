@@ -1,6 +1,6 @@
 # 10BASE-T1S interface, Prototype A
 
-Use this revision for the first small test batch. The hardware replaces the W5500 Lite module on the existing ESP32 socket and uses the host 3.3 V supply. The 23 × 35 mm outline extends 10 mm at the T1S connector end. Both host header rows retain the original drawing coordinates and net assignments.
+This archived revision uses the original routing and jumper termination. The revised schematic and PCB are in the [breakaway variant](../../README.md). The 23 × 35 mm prototype uses the host 3.3 V supply and preserves both host header rows.
 
 ## Ordering files
 

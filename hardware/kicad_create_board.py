@@ -1,4 +1,5 @@
 import os, math, heapq, pcbnew
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'T1S_W5500_Lite.kicad_pcb')
@@ -10,12 +11,13 @@ board.SetCopperLayerCount(4)
 def mm(v): return pcbnew.FromMM(float(v))
 def pt(x, y): return pcbnew.VECTOR2I(mm(x), mm(y))
 def add_net(name):
-    n = pcbnew.NETINFO_ITEM(board, name)
+    local = {'PHY_P', 'PHY_N', 'PAIR_P', 'PAIR_N', 'TERM_RES', 'PWR_AC_P', 'PWR_AC_N', 'RECT_P'}
+    n = pcbnew.NETINFO_ITEM(board, '/' + name if name in local else name)
     board.Add(n)
     return n
 nets = {n:add_net(n) for n in [
     'GND','3V3','MOSI','SCLK','CS_N','IRQ_N','RESET_N','MISO',
-    'RBIAS','XTI','XTO','CCOMP','VDDA','PHY_P','PHY_N','PAIR_P','PAIR_N','T1S_P','T1S_N','TERM_SW','TERM_RES',
+    'RBIAS','XTI','XTO','CCOMP','VDDA','PHY_P','PHY_N','PAIR_P','PAIR_N','T1S_P','T1S_N','TERM_RES',
     'PWR_AC_P','PWR_AC_N','RECT_P','PWR_OUT_P','PWR_OUT_N','REG_OUT','DC_OUT'
 ]}
 
@@ -60,8 +62,6 @@ J1 = add_fp('J1','HOST 1x6','Connector_PinHeader_2.54mm','PinHeader_1x06_P2.54mm
             {1:'GND',2:'GND',3:'MOSI',4:'SCLK',5:'CS_N',6:'IRQ_N'})
 J2 = add_fp('J2','HOST 1x6','Connector_PinHeader_2.54mm','PinHeader_1x06_P2.54mm_Vertical',21.66,3.50,0,
             {1:'GND',2:'3V3',3:'3V3',4:None,5:'RESET_N',6:'MISO'})
-JTERM = add_fp('J9','TERM SELECT','Connector_PinHeader_2.54mm','PinHeader_1x03_P2.54mm_Vertical',1.50,23.00,90,
-            {1:'T1S_P',2:'TERM_SW',3:None})
 t1s_terminal_x = 9.75  # Main-board T1S terminal.
 J3 = add_fp('J3','T1S BUS','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',t1s_terminal_x,31.50,0,
             {1:'T1S_P',2:'T1S_N'})
@@ -95,6 +95,7 @@ for ref, terminal, x, y, rotation, pair in (
         ref, f'{terminal} TEST', 'Connector_PinHeader_2.54mm',
         'PinHeader_1x02_P2.54mm_Vertical', x, y, rotation,
         {1: pair[0], 2: pair[1]})
+J10 = bench_headers['J3']
 
 def connector_mark(label, x, y, layer=pcbnew.F_SilkS, angle=0):
     marking = pcbnew.PCB_TEXT(board)
@@ -110,7 +111,7 @@ def connector_mark(label, x, y, layer=pcbnew.F_SilkS, angle=0):
 
 # Top-side legends identify the connector and key its pins by number.
 for label, x, y in (
-    ('J3 BUS',18.9,31.35), ('J9 TERM',4.2,28.4), ('J10',11.50,23.6),
+    ('J3 BUS',18.9,31.35), ('J10 T1S',17.25,26.0),
     ('J16',15.80,0.90), ('GND',7.20,2.3), ('3V3',15.80,2.3),
     ('J4 T1S IN',18.95,61.45), ('1:P  2:N',18.95,62.60),
     ('J5 T1S',4.05,40.65), ('THROUGH',4.05,41.80), ('2:N  1:P',4.05,42.95),
@@ -124,6 +125,7 @@ for label, x, y in (
 ):
     connector_mark(label, x, y)
 connector_mark('J8 BUCK SOCKET', 7.40, 65.1, angle=90)
+connector_mark('R5 END TERM', 18.45, 31.35, pcbnew.B_SilkS)
 
 # The bottom has room for a full, pad-adjacent pin legend. In KiCad these
 # positions use top-view coordinates and the text is mirrored for viewing below.
@@ -180,12 +182,12 @@ for cap in (C13, C14):
 add_r('R1','10k',17.00,5.20,'3V3','CS_N')
 add_r('R2','10k',17.00,7.10,'3V3','RESET_N')
 add_r('R3','10k',17.00,9.00,'3V3','IRQ_N')
-add_r('R4','12.4k 1%',6.00,15.00,'RBIAS','GND')
+R4=add_r('R4','12.4k 1%',5.40,14.60,'RBIAS','GND',rot=180)
 
 # 25 MHz crystal and load caps.
-Y1=add_fp('Y1','ABM8G-25.000MHZ-D4Y-T','Crystal','Crystal_SMD_3225-4Pin_3.2x2.5mm',7.40,6.10,0,{1:'XTI',2:None,3:'XTO',4:None})
-add_c('C1','15pF C0G',6.00,8.40,'XTI','GND','C_0402_1005Metric')
-add_c('C2','15pF C0G',10.80,5.00,'XTO','GND','C_0402_1005Metric')
+Y1=add_fp('Y1','ABM8G-25.000MHZ-D4Y-T','Crystal','Crystal_SMD_3225-4Pin_3.2x2.5mm',8.65,17.55,270,{1:'XTI',2:None,3:'XTO',4:None})
+C1=add_c('C1','15pF C0G',5.80,16.15,'XTI','GND','C_0402_1005Metric',180)
+C2=add_c('C2','15pF C0G',9.50,20.65,'XTO','GND','C_0402_1005Metric',270)
 
 # LAN8651 reference power decoupling and CCOMP.
 add_c('C3','4.7uF',6.80,12.10,'CCOMP','GND','C_0805_2012Metric',90)
@@ -200,18 +202,17 @@ for fp in (C7,C8,C9): fp.Flip(pt(16.50,pcbnew.ToMM(fp.GetPosition().y)), True)
 FB=add_r('FB1','Ferrite bead',19.00,15.50,'3V3','VDDA','R_0603_1608Metric',90)
 FB.Flip(pt(19.00,15.50), True)
 
-# T1S medium-dependent interface. Use series caps, CMC, ESD, selectable 100-ohm end termination.
-add_c('C10','100nF 100V',8.80,17.00,'PHY_P','PAIR_P','C_0805_2012Metric',90)
-add_c('C11','100nF 100V',13.20,17.00,'PHY_N','PAIR_N','C_0805_2012Metric',90)
-add_fp('L1','ACT1210D-131-2P-TL00','Filter','CMC_TDK_ACT1210D_3.2x2.5mm',12.20,20.80,0,
-       {1:'PAIR_P',2:'PAIR_N',3:'T1S_N',4:'T1S_P'})
-add_fp('D1','EZA-EG3W11AV','Diode_SMD','D_0603_1608Metric',6.00,26.00,0,{1:'T1S_P',2:'GND'})
-add_fp('D2','EZA-EG3W11AV','Diode_SMD','D_0603_1608Metric',17.00,26.00,0,{1:'T1S_N',2:'GND'})
-# Termination resistor is open-ended when selector is parked at 2-3.
-add_r('R5','100R 1% 0.25W',6.00,18.50,'TERM_RES','T1S_N','R_1206_3216Metric',90,dnp=False)
-# DC-block the selectable bus termination so a powered pair cannot feed 24 V
-# through the 100-ohm load. Use 100 V rating for margin above the bus voltage.
-CTERM=add_c('C12','100nF 100V',3.70,19.60,'TERM_SW','TERM_RES','C_0603_1608Metric',90)
+# Flow-through bus interface and a DC-blocked, population-only termination.
+C10=add_c('C10','100nF 100V',12.35,17.10,'PHY_P','PAIR_P','C_0603_1608Metric',270)
+C11=add_c('C11','100nF 100V',13.91,17.10,'PHY_N','PAIR_N','C_0603_1608Metric',270)
+L1=add_fp('L1','ACT1210D-131-2P-TL00','Filter','CMC_TDK_ACT1210D_3.2x2.5mm',13.13,20.65,90,
+          {1:'T1S_P',2:'T1S_N',3:'PAIR_N',4:'PAIR_P'})
+D1=add_fp('D1','EZA-EG3W11AV','Diode_SMD','D_0603_1608Metric',9.8425,23.45,180,{1:'T1S_P',2:'GND'})
+D2=add_fp('D2','EZA-EG3W11AV','Diode_SMD','D_0603_1608Metric',13.1575,23.45,0,{1:'T1S_N',2:'GND'})
+R5=add_r('R5','100R 1% 0.25W',13.60,28.70,'TERM_RES','T1S_N','R_1206_3216Metric',dnp=True)
+C12=add_c('C12','100nF 100V',9.35,28.70,'T1S_P','TERM_RES','C_0603_1608Metric')
+for part in (R5,C12):
+    part.Flip(part.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 
 # Ground pours connect the host ground pins, PHY exposed pad, and local bypasses.
 def add_zone(netname, layer):
@@ -221,6 +222,13 @@ def add_zone(netname, layer):
     z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     outline=z.Outline(); outline.NewOutline()
     for x,y in [(0.5,0.5),(22.5,0.5),(22.5,34.5),(0.5,34.5)]: outline.Append(pt(x,y))
+    # Reduce shunt capacitance under the balanced section and the choke.
+    # The suppressor ground pads sit outside this opening on either side.
+    hole = outline.NewHole(0)
+    for x,y in [(11.65,16.05),(14.60,16.05),(14.60,21.90),
+                (13.05,23.45),(13.80,25.55),(14.55,33.60),
+                (8.45,33.60),(9.20,25.55),(9.95,23.45),(11.65,21.75)]:
+        outline.Append(pt(x,y),0,hole)
     board.Add(z)
 # Four-layer stack intent: top signal/ground pour, inner-1 ground plane,
 # inner-2 3V3 plane, bottom signal routing. Power tab is deliberately left
@@ -250,6 +258,8 @@ settings.m_CopperEdgeClearance=mm(0.45)
 def track(net, layer, pts, width=0.18):
     n=nets[net]
     for a,b in zip(pts,pts[1:]):
+        if a == b:
+            continue
         t=pcbnew.PCB_TRACK(board); t.SetStart(pt(*a)); t.SetEnd(pt(*b)); t.SetWidth(mm(width)); t.SetLayer(layer); t.SetNet(n); board.Add(t)
 def via(net,x,y):
     v=pcbnew.PCB_VIA(board); v.SetPosition(pt(x,y)); v.SetWidth(pcbnew.F_Cu,mm(0.60)); v.SetDrill(mm(0.30)); v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu,pcbnew.B_Cu); v.SetNet(nets[net]); board.Add(v)
@@ -391,7 +401,7 @@ def autoroute_all():
 
     # Route timing/PHY signals before the broad 3V3 fanout so the power tree
     # does not consume the narrow channels around the QFN and support parts.
-    route_order=[n for n in nets if n not in ('GND','3V3','T1S_N','TERM_SW','TERM_RES','MISO','CS_N','RBIAS')]+['3V3']
+    route_order=[n for n in nets if n not in ('GND','3V3','T1S_P','T1S_N','PAIR_P','PAIR_N','PHY_P','PHY_N','XTI','XTO','TERM_RES','MISO','CS_N','RBIAS')]+['3V3']
     for net in route_order:
         eps=[p for p in pads if p[2]==net]
         if len(eps)<2: continue
@@ -426,28 +436,16 @@ def connect_route(ref,num,net,entry,exitp,via_at, lane, qfn_at, qfnpad):
 # No manual routes are retained from the exploratory draft. Those routes created
 # shorts across the QFN escape area; routing must be rebuilt after placement.
 autoroute_all()
-# XTO leaves the south edge of U1 on the top layer, then uses a bottom-layer
-# corridor east of the IRQ breakout to reach the crystal's XTO pad.
-via('XTO',11.14,15.13)
-track('XTO',pcbnew.F_Cu,[padxy(U1,28),(11.14,15.13)],0.15)
-via('XTO',8.50,4.20)
-track('XTO',pcbnew.B_Cu,[(11.14,15.13),(11.65,14.40),(13.40,14.40),(13.40,4.20),(8.50,4.20)],0.18)
-track('XTO',pcbnew.F_Cu,[(8.50,4.20),padxy(Y1,3)],0.15)
 # Drill the mouse-bite line after coarse routing so the router only sees the
 # main 23 mm envelope. These are NPTH holes, not routed Edge.Cuts circles.
-for i,x in enumerate((7.30,8.50,11.50,12.70,15.70),start=1):
+for i,x in enumerate((7.30,8.50,9.65,13.35,14.50,15.70),start=1):
     add_fp('MB%d'%i,'MOUSE BITE','Breakaway','MouseBite_0.6mm',x,36.5)
-# Route the termination jumper through its series DC-blocking capacitor,
-# leaving JTERM northward to stay clear of the bus-positive route below it.
-track('TERM_SW',pcbnew.F_Cu,[padxy(JTERM,2),(4.04,21.80),padxy(CTERM,1)],0.18)
-track('TERM_RES',pcbnew.F_Cu,[padxy(next(f for f in board.GetFootprints() if f.GetReference()=='R5'),1),
-                              (4.70,19.30),padxy(CTERM,2)],0.18)
 # SCLK escapes north of the adjacent SPI fanouts, then uses B.Cu to reach J1.
 via('SCLK',3.00,11.12)
 track('SCLK',pcbnew.F_Cu,[padxy(J1,4),(3.00,11.12)],0.18)
-via('SCLK',7.50,8.00)
-track('SCLK',pcbnew.B_Cu,[(3.00,11.12),(5.95,8.55),(6.65,7.92),(7.50,8.00)],0.18)
-track('SCLK',pcbnew.F_Cu,[padxy(U1,12),(11.75,8.4625),(11.75,8.00),(7.50,8.00)],0.15)
+via('SCLK',10.65,6.85)
+track('SCLK',pcbnew.B_Cu,[(3.00,11.12),(4.27,11.12),(8.54,6.85),(10.65,6.85)],0.18)
+track('SCLK',pcbnew.F_Cu,[padxy(U1,12),(11.75,8.10),(10.65,7.00),(10.65,6.85)],0.15)
 # CS_N leaves J1 on the bottom layer and returns beside its existing QFN
 # escape stub, keeping the neighboring SCLK lane separate.
 via('CS_N',3.00,13.66)
@@ -476,52 +474,56 @@ track('RESET_N',pcbnew.F_Cu,[padxy(J2,5),(19.80,13.66)],0.18)
 via('RESET_N',19.20,10.50)
 track('RESET_N',pcbnew.B_Cu,[(19.80,13.66),(19.40,12.20),(19.20,10.50)],0.18)
 track('RESET_N',pcbnew.F_Cu,[(19.20,10.50),(18.70,9.90)],0.18)
-# RBIAS escapes from R4 below the QFN, then approaches pin 26 from the south
-# so it does not cross the adjacent VDDA pin 25.
-track('RBIAS',pcbnew.F_Cu,[padxy(next(f for f in board.GetFootprints() if f.GetReference()=='R4'),1),
-                           (5.15,15.70),(6.90,16.20),(8.10,15.00),(9.98,15.00),(10.25,14.60),padxy(U1,26)],0.15)
-# PHY_N detours around C11's PAIR_N pad and enters the PHY-side pad from below.
-C11=next(f for f in board.GetFootprints() if f.GetReference()=='C11')
-track('PHY_N',pcbnew.F_Cu,[padxy(U1,31),(12.78,14.70),(13.02,15.14),(14.20,15.14),(14.20,18.50),(13.20,18.50),padxy(C11,1)],0.15)
+# Keep the crystal and load capacitors beside XTI/XTO. Both clock nets
+# stay on the component layer and neither has a signal via.
+track('RBIAS', pcbnew.F_Cu, [padxy(U1,26),(10.25,14.79),(10.09,14.95),
+                             (6.575,14.95),padxy(R4,1)], 0.15)
+track('XTI', pcbnew.F_Cu, [padxy(U1,27),(10.75,14.95),(10.35,15.35),
+                           (8.65,15.35),padxy(Y1,1),padxy(C1,1)], 0.15)
+track('XTO', pcbnew.F_Cu, [padxy(U1,28),(11.25,14.96),(10.98,15.23),
+                           (10.98,17.17),padxy(Y1,3),padxy(C2,1)], 0.15)
+for x,y in ((5.32,17.0),(9.5,21.60)):
+    via('GND',x,y)
+track('GND', pcbnew.F_Cu, [padxy(C1,2),(5.32,17.0)], 0.20)
+track('GND', pcbnew.F_Cu, [padxy(C2,2),(9.5,21.60)], 0.20)
+
+# Keep the PHY-to-connector pair on F.Cu, going directly through the
+# coupling capacitors, choke, suppressor pads, and the test-header pads.
+track('PHY_P', pcbnew.F_Cu, [padxy(U1,30),(12.25,14.90),(12.35,15.0),padxy(C10,1)], 0.15)
+track('PHY_N', pcbnew.F_Cu, [padxy(U1,31),(12.75,15.165),padxy(C11,1)], 0.15)
+track('PAIR_P', pcbnew.F_Cu, [padxy(C10,2),padxy(L1,4)], 0.18)
+track('PAIR_N', pcbnew.F_Cu, [padxy(C11,2),padxy(L1,3)], 0.18)
+track('T1S_P', pcbnew.F_Cu, [padxy(L1,1),(12.48,22.20),padxy(D1,1),
+                              (10.23,23.85),padxy(J10,1),(10.23,31.02),padxy(J3,1)], 0.25)
+track('T1S_N', pcbnew.F_Cu, [padxy(L1,2),(13.78,22.20),padxy(D2,1),
+                              (12.77,23.85),padxy(J10,2),(12.77,31.02),padxy(J3,2)], 0.25)
+track('T1S_P', pcbnew.B_Cu, [padxy(J10,1),(10.23,27.045),padxy(C12,1)], 0.25)
+track('T1S_N', pcbnew.B_Cu, [padxy(J10,2),(12.77,26.4075),padxy(R5,2)], 0.25)
+track('TERM_RES', pcbnew.B_Cu, [padxy(C12,2),padxy(R5,1)], 0.25)
 # LAN8651 exposed-pad thermal/ground via field; all vias are GND and connect
 # the exposed pad/top pour to the inner-1 ground plane.
 for x,y in [(10.90,11.20),(12.10,11.20),(10.90,12.40),(12.10,12.40)]: via('GND',x,y)
-# Explicit T1S_N route exits below the choke on F.Cu, then uses B.Cu to reach
-# the ESD device and field connector without crossing the T1S_P escape.
-l1pin=padxy(next(f for f in board.GetFootprints() if f.GetReference()=='L1'),3)
-d2pin=padxy(next(f for f in board.GetFootprints() if f.GetReference()=='D2'),1)
-via('T1S_N',*l1pin); via('T1S_N',15.30,26.00)
-track('T1S_N',pcbnew.F_Cu,[(15.30,26.00),d2pin],0.18)
-track('T1S_N',pcbnew.B_Cu,[l1pin,(15.30,26.00)],0.18)
-track('T1S_N',pcbnew.B_Cu,[l1pin,padxy(J3,2)],0.18)
-r5=next(f for f in board.GetFootprints() if f.GetReference()=='R5')
-via('T1S_N',7.00,17.00)
-track('T1S_N',pcbnew.F_Cu,[padxy(r5,2),(7.00,17.00)],0.18)
-track('T1S_N',pcbnew.B_Cu,[(7.00,17.00),l1pin],0.18)
-# Only the two T1S rails cross the snap line. The inside-layer branch
-# accommodates the reversed pin order at the main-facing through terminal.
+# Keep the bus paired through the neck and down the addon. The two
+# inner-layer branches preserve the facing terminal's pin numbering.
 thru_test = bench_headers['J5']
 in_test = bench_headers['J4']
 dc_test = bench_headers['J6']
-track('T1S_P', pcbnew.B_Cu, [padxy(J3,1),(9.75,37.45),(7.9,39.3),(7.9,45.8),
-                            padxy(thru_test,1),(12.30,50.20),(12.30,57.60),
-                            padxy(in_test,1),padxy(J4,1)], 0.60)
+track('T1S_P', pcbnew.B_Cu, [padxy(J3,1),(10.65,32.40),(10.65,37.1),(7.90,39.85),
+                            (7.90,45.80),padxy(thru_test,1),(12.30,50.20),
+                            (12.30,57.60),padxy(in_test,1),padxy(J4,1)], 0.60)
 track('T1S_P', pcbnew.In2_Cu, [padxy(thru_test,1),(13.25,44.83),padxy(J5,1)], 0.60)
-through_branch = (14.95,43.1)
-via('T1S_N', *through_branch)
-track('T1S_N', pcbnew.B_Cu, [padxy(J3,2),(14.25,31.50),(14.25,37.8),(14.95,38.5),
-                            through_branch,(14.95,45.67),padxy(thru_test,2)], 0.60)
-track('T1S_N', pcbnew.In1_Cu, [through_branch,(14.95,40.9),(11.95,40.9),padxy(J5,2)], 0.60)
-track('T1S_N', pcbnew.In1_Cu, [padxy(thru_test,2),(17.55,48.55),(19.25,50.25),
-                               (19.25,58.20),(16.30,61.15),(12.59,61.15),padxy(in_test,2)], 0.60)
-track('T1S_N', pcbnew.B_Cu, [padxy(in_test,2),padxy(J4,2)], 0.60)
+through_branch = (16.19,43.1)
+track('T1S_N', pcbnew.B_Cu, [padxy(J3,2),(12.35,32.40),(12.35,37.10),(16.19,40.94),
+                            through_branch,(16.19,45.55),padxy(thru_test,2),(14.0,49.36),
+                            (14.0,58.44),padxy(in_test,2),padxy(J4,2)], 0.60)
+track('T1S_N', pcbnew.In1_Cu, [padxy(thru_test,2),(9.75,45.11),padxy(J5,2)], 0.60)
 
 # The opposite-corner inductors feed the bridge in the right-hand bay.
 tap_n = (18.0,39.25)
 tap_p = (18.0,69.75)
 via('T1S_N', *tap_n)
 via('T1S_P', *tap_p)
-track('T1S_N', pcbnew.B_Cu, [through_branch,(16.9,41.15),(16.9,40.35),tap_n], 0.60)
+track('T1S_N', pcbnew.B_Cu, [through_branch,(16.9,42.39),(16.9,40.35),tap_n], 0.60)
 track('T1S_N', pcbnew.F_Cu, [tap_n,padxy(L3,1)], 0.70)
 track('T1S_P', pcbnew.In2_Cu, [padxy(J4,1),(9.75,68.2),(10.75,69.2),
                               (17.45,69.2),tap_p], 0.60)
@@ -559,13 +561,12 @@ track('PWR_OUT_P', pcbnew.In2_Cu, [filter_positive,(17.0,58.825),(17.0,53.70),pa
 track('REG_OUT', pcbnew.F_Cu, [padxy(J8,3),(6.05,67.19),(7.3,65.94),(7.3,59.50),
                                (9.35,57.45),(12.18,57.45),padxy(J15,3)], 0.60)
 
-for net, pin in (('T1S_P',1),('T1S_N',2)):
-    track(net, pcbnew.In2_Cu, [padxy(J3,pin),padxy(bench_headers['J3'],pin)], 0.50)
-# Tie the three backside VDDA bypass ground pads to the inner-1 plane and the
-# top-side ground pour with one short B.Cu trunk and a stitching via.
-via('GND',18.00,11.00)
-track('GND',pcbnew.B_Cu,[padxy(C7,2),padxy(C8,2),padxy(C9,2)],0.18)
-track('GND',pcbnew.B_Cu,[padxy(C8,2),(18.00,11.00)],0.18)
+# Use one ground via for each capacitor in the backside analog bypass bank.
+for cap,dx,dy in ((C7,1.85,-0.45),(C8,0.85,0),(C9,0.85,0)):
+    x,y = padxy(cap,2)
+    via('GND',x+dx,y+dy)
+    track('GND',pcbnew.B_Cu,[(x,y),(x+dx,y+dy)],0.20)
+
 def route_inner(net, source_fp, source_pad, target_fp, target_pad, target_layer, escape=None):
     """Route a dense signal over F/B/In1 while honoring existing copper."""
     step=0.10; nx=230; ny=350
@@ -685,11 +686,6 @@ def route_inner(net, source_fp, source_pad, target_fp, target_pad, target_layer,
     print(net,'routed; vias=',sum(1 for a,b in zip(compact,compact[1:]) if a[2]!=b[2]))
     return True
 
-via('XTI',6.10,7.60)
-track('XTI',pcbnew.F_Cu,[padxy(Y1,1),(6.10,7.60)],0.15)
-via('XTI',10.61,15.78)
-track('XTI',pcbnew.In1_Cu,[(6.10,7.60),(6.10,8.90),(10.10,13.55),(10.61,15.78)],0.15)
-track('XTI',pcbnew.F_Cu,[padxy(U1,27),(10.69,14.65),(10.53,15.05),(10.53,15.30),(10.61,15.78)],0.15)
 # Connect the host 3.3 V plane to the PHY, pull-up and bypass network.
 for ref, pin, entry in (
     ('U1', 4, (14.90, 12.05)), ('U1', 17, (8.55, 9.85)),
@@ -703,12 +699,9 @@ track('3V3', pcbnew.F_Cu, [padxy(U1, 7), (14.90, 10.55), (14.90, 12.05)], 0.15)
 track('3V3', pcbnew.F_Cu, [padxy(board.FindFootprintByReference('C5'), 1), (16.525, 12.30)], 0.18)
 
 # Feed both VDDA pins from the filtered side of FB1 through the bypass bank.
-for item in list(board.GetTracks()):
-    if item.GetNetname() == 'PHY_P':
-        board.Remove(item)
-analog_entries = [(9.20, 14.24), (11.75, 15.82)]
+analog_entries = [(9.20, 14.24), (11.73, 15.31)]
 for pin, entry in zip((25, 29), analog_entries):
-    escape = [(11.725, 14.80), (11.725, 15.50)] if pin == 29 else []
+    escape = [(11.75, 14.95)] if pin == 29 else []
     track('VDDA', pcbnew.F_Cu, [padxy(U1, pin), *escape, entry], 0.15)
     via('VDDA', *entry)
 track('VDDA', pcbnew.B_Cu, [padxy(C7, 1), padxy(C8, 1), padxy(C9, 1)], 0.22)
@@ -716,17 +709,53 @@ analog_tap = (15.0, 13.20)
 track('VDDA', pcbnew.B_Cu, [padxy(C9, 1), analog_tap], 0.22)
 via('VDDA', *analog_tap)
 track('VDDA', pcbnew.In2_Cu, [analog_entries[0], (13.8, 14.24), analog_tap], 0.25)
-track('VDDA', pcbnew.In1_Cu, [analog_entries[1], (14.0, 15.82), (15.0, 14.82), analog_tap], 0.25)
+track('VDDA', pcbnew.In1_Cu, [analog_entries[1], (14.0, 15.31), (15.0, 14.31), analog_tap], 0.25)
 
 # Stitch the outer ground pour to the inner plane on the main board.
-via('GND', 6.89, 8.56)
+via('GND', 5.60, 6.70)
 
-via('PHY_P', 12.315, 15.10)
-via('PHY_P', 9.90, 17.95)
-track('PHY_P', pcbnew.F_Cu, [padxy(U1, 30), (12.315, 15.10)], 0.15)
-track('PHY_P', pcbnew.In2_Cu, [(12.315, 15.10), (12.43, 15.45), (12.43, 16.55), (11.03, 17.95), (9.90, 17.95)], 0.18)
-track('PHY_P', pcbnew.F_Cu, [(9.90, 17.95), padxy(board.FindFootprintByReference('C10'), 1)], 0.18)
 route_inner('MISO',U1,10,J2,6,pcbnew.In1_Cu,(0,-0.90))
+
+def merge_collinear_tracks():
+    """Make each straight section a single KiCad segment."""
+    from collections import defaultdict
+
+    def xy(position):
+        return position.x, position.y
+
+    endpoints = defaultdict(list)
+    fixed = set()
+    for item in board.GetTracks():
+        if isinstance(item, pcbnew.PCB_VIA):
+            fixed.add(xy(item.GetPosition()))
+        else:
+            endpoints[xy(item.GetStart())].append(item)
+            endpoints[xy(item.GetEnd())].append(item)
+    for footprint in board.GetFootprints():
+        fixed.update(xy(pad.GetPosition()) for pad in footprint.Pads())
+
+    for node in endpoints:
+        connected = endpoints[node]
+        if node in fixed or len(connected) != 2:
+            continue
+        first, second = connected
+        if (first.GetNetCode(), first.GetLayer(), first.GetWidth()) != (
+                second.GetNetCode(), second.GetLayer(), second.GetWidth()):
+            continue
+        a = next(point for point in (xy(first.GetStart()), xy(first.GetEnd())) if point != node)
+        b = next(point for point in (xy(second.GetStart()), xy(second.GetEnd())) if point != node)
+        ax, ay = a[0] - node[0], a[1] - node[1]
+        bx, by = b[0] - node[0], b[1] - node[1]
+        if ax * by != ay * bx or ax * bx + ay * by >= 0:
+            continue
+        endpoints[b].remove(second)
+        endpoints[b].append(first)
+        connected.clear()
+        first.SetStart(pcbnew.VECTOR2I(*a))
+        first.SetEnd(pcbnew.VECTOR2I(*b))
+        board.Remove(second)
+
+merge_collinear_tracks()
 
 # The generator emits editable CAD for prototype review.
 # Mirror the single-row host headers across their pin axes. Their holes and
@@ -736,10 +765,22 @@ for header in (J1, J2):
 
 # Save, reload, and fill the ground pours. KiCad's zone filler expects a loaded
 # board and an explicit ZONES vector in pcbnew 9.0.
-pcbnew.SaveBoard(OUT,board)
+project_path = Path(OUT).with_suffix('.kicad_pro')
+project_settings = project_path.read_bytes() if project_path.exists() else None
+
+def save_board(pcb):
+    # Saving a new BOARD object can rewrite the sibling project's net classes.
+    # The checked-in KiCad project is the source of those routing settings.
+    try:
+        pcbnew.SaveBoard(OUT, pcb)
+    finally:
+        if project_settings is not None and project_path.read_bytes() != project_settings:
+            project_path.write_bytes(project_settings)
+
+save_board(board)
 filled=pcbnew.LoadBoard(OUT)
 zone_list=pcbnew.ZONES()
 for z in filled.Zones(): zone_list.push_back(z)
 pcbnew.ZONE_FILLER(filled).Fill(zone_list)
-pcbnew.SaveBoard(OUT,filled)
+save_board(filled)
 print('Wrote',OUT,'footprints=',len(list(board.GetFootprints())),'nets=',len(nets))

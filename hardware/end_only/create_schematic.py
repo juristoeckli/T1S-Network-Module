@@ -127,16 +127,14 @@ def crystal_symbol(lib_id: str) -> str:
     return symbol_definition(lib_id, "Y", "Crystal", graphic, pins, "crystal")
 
 
-def cmc_symbol(lib_id: str) -> str:
-    graphic = '''(rectangle (start -2.54 -3.81) (end 2.54 3.81)
+def cmc_symbol(lib_id: str, pins: dict[str, tuple[float, float]]) -> str:
+    height = max(abs(y) for _, y in pins.values()) + 1.27
+    graphic = f'''(rectangle (start -2.54 {-height:.4f}) (end 2.54 {height:.4f})
       (stroke (width 0) (type default)) (fill (type background)))'''
-    pins = [
-        pin_block("1", "IN+", -5.08, -2.54, 0),
-        pin_block("2", "IN-", -5.08, 2.54, 0),
-        pin_block("3", "OUT-", 5.08, 2.54, 180),
-        pin_block("4", "OUT+", 5.08, -2.54, 180),
-    ]
-    return symbol_definition(lib_id, "L", "Common-mode choke", graphic, pins, "choke")
+    terminals = [pin_block(number, polarity, x, y, 0 if x < 0 else 180)
+                 for number, (x, y) in pins.items()
+                 for polarity in ["+" if y < 0 else "-"]]
+    return symbol_definition(lib_id, "L", "Common-mode choke", graphic, terminals, "choke")
 
 
 def lan8651_symbol(lib_id: str) -> str:
@@ -176,6 +174,9 @@ def pin_pos(anchor: tuple[float, float], local: tuple[float, float]) -> tuple[fl
 
 def label(name: str, x: float, y: float, angle: int) -> str:
     justify = "right" if angle == 180 else "left"
+    if name.startswith("/"):
+        return f'''(label {q(name[1:])} (at {x:.4f} {y:.4f} {180 - angle})
+          (effects (font (size 1.0 1.0)) (justify {justify} bottom)) (uuid {q(uid())}))'''
     return f'''(global_label {q(name)} (shape passive) (at {x:.4f} {y:.4f} {180 - angle})
   (effects (font (size 1.0 1.0)) (justify {justify}))
   (uuid {q(uid())})
@@ -186,16 +187,31 @@ def nc(x: float, y: float) -> str:
     return f'''(no_connect (at {x:.4f} {y:.4f}) (uuid {q(uid())}))'''
 
 
+def wire(start: tuple[float, float], end: tuple[float, float]) -> str:
+    x1, y1 = start
+    x2, y2 = end
+    return f'''(wire (pts (xy {x1:.4f} {y1:.4f}) (xy {x2:.4f} {y2:.4f}))
+      (stroke (width 0) (type default)) (uuid {q(uid())}))'''
+
+
+def junction(x: float, y: float) -> str:
+    return f'''(junction (at {x:.4f} {y:.4f}) (diameter 0) (color 0 0 0 0) (uuid {q(uid())}))'''
+
+
 def symbol_uuid(ref: str) -> str:
     return str(uuid.uuid5(uuid.UUID(ROOT_UUID), ref))
 
 
 def instance(lib_id: str, ref: str, value: str, footprint: str,
              anchor: tuple[float, float], pin_numbers: list[str],
-             field_side: str = "above") -> str:
+             field_side: str = "above", dnp: bool = False) -> str:
     x, y = anchor
-    ref_y = y - 3.81 if field_side == "above" else y + 3.81
-    val_y = y - 1.27 if field_side == "above" else y + 6.35
+    body = {"U1": 20.32, "L1": 8.89, "Y1": 3.81, "D3": 3.81,
+            "L2": 2.54, "L3": 2.54, "FB1": 2.54}.get(ref, 0)
+    if ref.startswith("J"):
+        body = 1.27 * len(pin_numbers)
+    ref_y = y - body - 5.08 if field_side == "above" else y + body + 3.81
+    val_y = y - body - 2.54 if field_side == "above" else y + body + 6.35
     props = [
         property_block("Reference", ref, x, ref_y),
         property_block("Value", value, x, val_y),
@@ -211,7 +227,7 @@ def instance(lib_id: str, ref: str, value: str, footprint: str,
   (exclude_from_sim no)
   (in_bom yes)
   (on_board yes)
-  (dnp no)
+  (dnp {"yes" if dnp else "no"})
   (uuid {q(symbol_uuid(ref))})
   {"".join(props)}
   {pin_refs}
@@ -238,6 +254,10 @@ def main() -> None:
     footprints = {fp.GetReference(): fp for fp in board.GetFootprints()
                   if not fp.GetAttributes() & pcbnew.FP_BOARD_ONLY}
     sidecar = "J8" in footprints
+    cmc_pins = {"1": (5.08, -7.62), "2": (5.08, 7.62),
+                "3": (-5.08, 7.62), "4": (-5.08, -7.62)} if sidecar else {
+                "1": (-5.08, -2.54), "2": (-5.08, 2.54),
+                "3": (5.08, 2.54), "4": (5.08, -2.54)}
     defs: list[str] = []
     ids = {
         "LAN8651": "T1S_Local:LAN8651B",
@@ -258,7 +278,7 @@ def main() -> None:
         two_pin_symbol(ids["FB"], "FB", "Ferrite bead", "ferrite"),
         two_pin_symbol(ids["D"], "D", "ESD suppressor", "diode"),
         crystal_symbol(ids["Y"]),
-        cmc_symbol(ids["CMC"]),
+        cmc_symbol(ids["CMC"], cmc_pins),
         connector_symbol(ids["J6"], "J", "1x06 connector", 6),
         connector_symbol(ids["J3"], "J", "1x03 connector", 3),
         connector_symbol(ids["J2"], "J", "1x02 connector", 2),
@@ -284,6 +304,8 @@ def main() -> None:
     placed: list[str] = []
     labels: list[str] = []
     ncs: list[str] = []
+    wires: list[str] = []
+    pin_points = {}
     # Page coordinates and symbol kinds. All pins are placed as passive
     # schematic terminals; U1 retains its electrical pin types for ERC.
     anchors = {
@@ -298,13 +320,19 @@ def main() -> None:
     }
     if sidecar:
         anchors.update({
-            "J9": anchors["JTERM"],
-            "J4": (339, 54), "J5": (385, 54),
-            "L2": (348, 81), "L3": (348, 104), "D3": (350, 129),
-            "R6": (350, 154), "C13": (350, 177), "C14": (350, 199),
-            "J6": (387, 154), "J8": (348, 232), "J15": (390, 229),
-            "J10": (285, 195), "J11": (340, 255), "J12": (387, 79),
-            "J13": (387, 177), "J16": (29, 143),
+            "R1": (97.79, 33.02), "R2": (97.79, 46.99), "R3": (97.79, 60.96),
+            "Y1": (213.36, 55.88), "C1": (195.58, 69.85), "C2": (237.49, 53.34),
+            "C10": (205.74, 106.68), "C11": (205.74, 86.36), "L1": (245.11, 96.52),
+            "D1": (274.32, 120.65), "D2": (274.32, 74.93), "J3": (299.72, 96.52),
+            "C12": (220.98, 138.43), "R5": (251.46, 138.43), "J10": (289.56, 145.0),
+            "C4": (148.59, 212.09), "C5": (148.59, 226.06), "C6": (148.59, 240.03),
+            "C7": (226.06, 212.09), "C8": (226.06, 226.06), "C9": (226.06, 240.03),
+            "FB1": (190.50, 198.12),
+            "J4": (345, 48), "J5": (389, 48),
+            "L2": (331.47, 77.47), "L3": (331.47, 90.17), "D3": (359.41, 80.01),
+            "R6": (384.81, 77.47), "C13": (378.46, 120.65), "C14": (378.46, 135.89),
+            "J6": (387, 163), "J8": (348, 232), "J15": (390, 229),
+            "J11": (345, 253), "J12": (389, 253), "J13": (387, 185), "J16": (29, 143),
         })
 
     anchors = {ref: tuple(round(v / 1.27) * 1.27 for v in point)
@@ -330,10 +358,11 @@ def main() -> None:
         elif ref == "FB1": kind, lib_id, pin_numbers = "FB", ids["FB"], ["1", "2"]
         else: raise ValueError(f"No schematic symbol mapping for {ref}")
         footprint_id = fp.GetFPIDAsString()
-        placed.append(instance(lib_id, ref, value, footprint_id, anchors[ref], pin_numbers))
+        field_side = "below" if ref in ("U1", "L1") and sidecar else "above"
+        placed.append(instance(lib_id, ref, value, footprint_id, anchors[ref], pin_numbers,
+                               field_side=field_side, dnp=fp.IsDNP()))
 
-        # Net name labels land directly on symbol pin endpoints. Component
-        # orientations are all zero in the schematic, independent of PCB rotation.
+        # Schematic placement is independent of the board orientation.
         if kind == "LAN8651":
             pin_locals = {str(n): (-17.78, (n - 1 - 7.5) * 2.54) for n in range(1, 17)}
             pin_locals.update({str(n): (17.78, (n - 17 - 7.5) * 2.54) for n in range(17, 33)})
@@ -347,8 +376,8 @@ def main() -> None:
             pin_locals = {"1": (-5.08, -2.54), "2": (-5.08, 2.54), "3": (5.08, 2.54), "4": (5.08, -2.54)}
             left_nums = {"1", "2"}
         elif kind == "CMC":
-            pin_locals = {"1": (-5.08, -2.54), "2": (-5.08, 2.54), "3": (5.08, 2.54), "4": (5.08, -2.54)}
-            left_nums = {"1", "2"}
+            pin_locals = cmc_pins
+            left_nums = {number for number, (x, _) in cmc_pins.items() if x < 0}
         elif kind == "BR":
             pin_locals = bridge_pins
             left_nums = {"A", "B"}
@@ -360,9 +389,107 @@ def main() -> None:
             net = pin_map.get(number, "")
             x, y = pin_pos(anchors[ref], pin_locals[number])
             if net and not net.startswith("unconnected-("):
-                labels.append(label(net, x, y, 180 if number in left_nums else 0))
+                pin_points[ref, number] = (net, (round(x, 4), round(y, 4)), number in left_nums)
             else:
                 ncs.append(nc(x, y))
+
+    used_pins = set()
+
+    def path(*points):
+        locations = []
+        pin_nets = set()
+        for point in points:
+            if isinstance(point[0], str):
+                net, location, _ = pin_points[point]
+                pin_nets.add(net)
+                used_pins.add(point)
+                locations.append(location)
+            else:
+                locations.append(point)
+        if len(pin_nets) > 1:
+            raise ValueError(f"Schematic path connects different nets: {points}")
+        for start, end in zip(locations, locations[1:]):
+            if start != end:
+                if start[0] != end[0] and start[1] != end[1]:
+                    raise ValueError(f"Schematic wire must be orthogonal: {start} to {end}")
+                wires.append(wire(start, end))
+
+    def link(first, last, bend=None, *, name=True):
+        net, (x1, y1), left = pin_points[first]
+        _, (x2, y2), _ = pin_points[last]
+        if y1 == y2:
+            path(first, last)
+        else:
+            x = bend if bend is not None else x1
+            path(first, (x, y1), (x, y2), last)
+        if name:
+            labels.append(label(net, x1, y1, 180 if left else 0))
+
+    if sidecar:
+        pullups = ("R1", "R2", "R3")
+        pullup_rows = [pin_points[ref, "1"][1][1] for ref in pullups]
+        rail_x = 81.28
+        for ref, row in zip(pullups, pullup_rows):
+            path((ref, "1"), (rail_x, row))
+        path(*[(rail_x, row) for row in pullup_rows])
+        wires.append(junction(rail_x, pullup_rows[1]))
+        labels.append(label("3V3", rail_x, pullup_rows[0], 180))
+
+        for phy, cap, choke, bend in (("30", "C10", "4", 182.88), ("31", "C11", "3", 177.80)):
+            link(("U1", phy), (cap, "1"), bend)
+            link((cap, "2"), ("L1", choke), 223.52)
+        for pin, suppressor, terminal_bend in (("1", "D1", 287.02), ("2", "D2", 283.21)):
+            net, (_, y), _ = pin_points["L1", pin]
+            x, _ = pin_points[suppressor, "1"][1]
+            _, terminal_y = pin_points["J3", pin][1]
+            dot = (x, y)
+            path(("L1", pin), dot, (terminal_bend, y),
+                 (terminal_bend, terminal_y), ("J3", pin))
+            path(dot, (suppressor, "1"))
+            wires.append(junction(*dot))
+            labels.append(label(net, *dot, 0))
+        link(("C12", "2"), ("R5", "1"))
+        link(("Y1", "1"), ("C1", "1"), 187.96)
+        link(("Y1", "3"), ("C2", "1"))
+
+        for refs, left, right in ((["C4", "C5", "C6"], 132.08, 167.64),
+                                  (["C7", "C8", "C9"], 209.55, 246.38)):
+            for pin, rail in (("1", left), ("2", right)):
+                rows = [pin_points[ref, pin][1][1] for ref in refs]
+                net = pin_points[refs[0], pin][0]
+                for ref, row in zip(refs, rows):
+                    path((ref, pin), (rail, row))
+                path(*[(rail, row) for row in rows])
+                wires.append(junction(rail, rows[1]))
+                if refs[0] == "C7" and pin == "1":
+                    y = pin_points["FB1", "2"][1][1]
+                    path(("FB1", "2"), (rail, y), (rail, rows[0]))
+                    wires.append(junction(rail, rows[0]))
+                    labels.append(label(net, rail, y, 0))
+                else:
+                    labels.append(label(net, rail, rows[0], 180 if pin == "1" else 0))
+
+        link(("L2", "2"), ("D3", "B"))
+        link(("L3", "2"), ("D3", "A"), 346.71)
+        link(("D3", "P"), ("R6", "1"))
+        path(("R6", "2"), (401.32, 77.47), (401.32, 109.22), (360.68, 109.22),
+             (360.68, 120.65), (360.68, 135.89), ("C14", "1"))
+        path(("C13", "1"), (360.68, 120.65))
+        wires.append(junction(360.68, 120.65))
+        labels.append(label("PWR_OUT_P", 360.68, 109.22, 180))
+        path(("C13", "2"), (394.97, 120.65), (394.97, 135.89), ("C14", "2"))
+        labels.append(label("PWR_OUT_N", 394.97, 135.89, 0))
+
+        link(("J6", "1"), ("J13", "1"), 361.95)
+        link(("J6", "2"), ("J13", "2"), 354.33)
+
+    for pin, (net, (x, y), left) in pin_points.items():
+        if pin in used_pins:
+            continue
+        end = (round(x + (-5.08 if left else 5.08), 4), y) if sidecar else (x, y)
+        if sidecar:
+            path(pin, end)
+        labels.append(label(net, *end, 180 if left else 0))
 
     for i, (net, x) in enumerate([("3V3", 76.2), ("VDDA", 101.6)], 1):
         y = 191.77
@@ -388,12 +515,15 @@ def main() -> None:
     (comment 2 {q(sheet_note)}))
   (lib_symbols {"".join(defs)})
   {text_item("Host interface", 20, 28, 1.6)}
-  {text_item("25 MHz clock and host controls", 75, 27, 1.6)}
+  {text_item("Host pull-ups", 75, 21, 1.6)}
+  {text_item("25 MHz crystal", 186, 38, 1.6) if sidecar else ""}
   {text_item("LAN8651B no-sleep MAC-PHY", 138, 61, 1.8)}
   {text_item("T1S coupling, protection, and end termination", 205, 27, 1.6)}
+  {text_item("Fit R5 at a physical segment end", 209, 154, 1.3) if sidecar else ""}
   {text_item("Supply bypass and bias network", 90, 196, 1.6)}
   {sidecar_heading}
   {"".join(placed)}
+  {"".join(wires)}
   {"".join(labels)}
   {"".join(ncs)}
   (sheet_instances (path "/" (page "1")))
