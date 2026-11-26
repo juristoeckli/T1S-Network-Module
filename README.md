@@ -48,7 +48,7 @@ The addon body is **23 × 33 mm** beside the **23 × 35 mm** main board. The per
 
 J3, J4, and J5 share the same T1S pair. Use J3 as the end connector when the addon is removed. Only the two T1S traces cross the breakaway neck. The bench headers are wired in parallel with their terminals and carry any DC present on those pins.
 
-The addon prints each connector’s function on the top and its pin map beside the pads on the bottom. The legends use `P` and `N` for the T1S pair, and `+` and `0V` for the DC output and return.
+Connector names and pin assignments are printed on top, beside the installed hardware. The underside also identifies the pins. The legends use `P` and `N` for the T1S pair, and `+` and `0V` for the DC output and return. The small filter capacitors C13 and C14 mount on the underside of the addon.
 
 J8 is the 2.54 mm buck module socket. Pin 1 is VIN, pin 2 is GND, and pin 3 is VOUT. J15 selects the source for J6 and J13. Move the single shunt with power disconnected.
 

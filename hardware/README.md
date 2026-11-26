@@ -13,7 +13,7 @@ J9 is the termination selector called JTERM in the design notes. J15 selects the
 ### Through-hole assembly
 
 - Install J1 and J2 on the bottom with the long pins facing the ESP socket. Pin spacing, hole positions, and pin assignments match the preceding layout.
-- Install J3–J6, J8, J9, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists R6 and the small bypass components on the bottom.
+- Install J3–J6, J8, J9, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s R6, C13, and C14 and the main board’s small bypass components on the bottom.
 - J10 parallels J3, J11 parallels J4, J12 parallels J5, and J13 parallels J6. Both pins match their terminal's numbering and carry the same voltage.
 - J16 exposes the host supply on the main board. Its labeled pins are 1 (`GND`) and 2 (`3V3`).
 - J5 faces J3 across the breakaway so a cable can link the two terminals after separation. On the joined board, J4 faces the far end and J6 faces left.

@@ -71,7 +71,7 @@ J4 = add_fp('J4','T1S IN','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-
             {1:'T1S_P',2:'T1S_N'})
 J5 = add_fp('J5','T1S THROUGH','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',14.40,43.10,180,
             {1:'T1S_P',2:'T1S_N'})
-J6 = add_fp('J6','DC OUT','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',5.00,41.25,270,
+J6 = add_fp('J6','DC OUT','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',5.00,40.15,270,
             {1:'DC_OUT',2:'PWR_OUT_N'})
 J8 = add_fp('J8','3-PIN BUCK SOCKET','PowerSplit','Regulator_3Pin_Socket',5.70,61.25,0,
             {1:'PWR_OUT_P',2:'PWR_OUT_N',3:'REG_OUT'})
@@ -89,7 +89,7 @@ for ref, terminal, x, y, rotation, pair in (
     ('J10', 'J3', 10.23, 26.00, 90, ('T1S_P', 'T1S_N')),
     ('J11', 'J4', 16.40, 60.55, 90, ('T1S_P', 'T1S_N')),
     ('J12', 'J5', 18.50, 41.10, 0, ('T1S_P', 'T1S_N')),
-    ('J13', 'J6', 12.68, 48.55, 0, ('DC_OUT', 'PWR_OUT_N')),
+    ('J13', 'J6', 2.35, 49.9, 0, ('DC_OUT', 'PWR_OUT_N')),
 ):
     bench_headers[terminal] = add_fp(
         ref, f'{terminal} TEST', 'Connector_PinHeader_2.54mm',
@@ -112,12 +112,14 @@ def connector_mark(label, x, y, layer=pcbnew.F_SilkS, angle=0):
 for label, x, y in (
     ('J3 BUS',18.9,31.35), ('J9 TERM',4.2,28.4), ('J10',11.50,23.6),
     ('J16',15.80,0.90), ('GND',7.20,2.3), ('3V3',15.80,2.3),
-    ('J4 T1S IN',5.2,65.45), ('1:P  2:N',5.2,66.7), ('J5 THRU',18.8,38.60),
-    ('J12 T1S',18.9,46.0), ('1:P',21.45,41.10), ('2:N',21.45,43.64),
-    ('J11 T1S',12.15,61.9),
-    ('J6/J13 DC',5.1,54.65), ('1:+  2:0V',4.7,56.15),
-    ('J8 BUCK',5.7,63.85), ('VIN',3.16,58.5), ('GND',5.70,58.5), ('OUT',8.24,58.5),
-    ('J15 1-2 24V',6.1,68.55), ('2-3 REG',6.1,70.0),
+    ('J4 T1S IN',5.2,65.45), ('1:P  2:N',5.2,66.7),
+    ('J5 T1S THROUGH',13.05,46.85), ('2:N  1:P',13.15,47.95),
+    ('J6 DC OUT',3.75,46.6), ('1:+  2:0V',3.75,47.55),
+    ('J12 TEST',19.65,45.65), ('1:P',21.45,41.10), ('2:N',21.45,43.64),
+    ('J11 IN TEST',19.0,57.05), ('1:P  2:N',18.0,58.3),
+    ('J13 DC TEST',5.0,55.25), ('1:+  2:0V',5.0,56.45),
+    ('J8 BUCK SOCKET',5.7,63.85), ('VIN',3.16,58.5), ('GND',5.70,58.5), ('OUT',8.24,58.5),
+    ('J15 DC SELECT',5.95,68.0), ('1:24V  2:OUT',5.95,69.15), ('3:REG',5.95,70.3),
 ):
     connector_mark(label, x, y)
 connector_mark('J15', 21.95, 60.25, angle=90)
@@ -127,11 +129,11 @@ connector_mark('J15', 21.95, 60.25, angle=90)
 for label, x, y in (
     ('J4 T1S IN',13.40,69.85), ('1 P',13.25,68.05), ('2 N',16.75,68.05),
     ('J5 T1S THRU',12.65,46.4), ('1 P',14.4,45.1), ('2 N',10.9,45.1),
-    ('J6 DC OUT',5.4,47.2), ('1 +',7.5,41.25), ('2 0V',8.1,44.75),
+    ('J6 DC OUT',5.4,46.1), ('1 +',7.5,40.15), ('2 0V',8.1,43.65),
     ('J8 BUCK',5.7,65.0), ('VIN',3.16,63.2), ('GND',5.70,63.2), ('OUT',8.24,63.2),
     ('J11 T1S',11.75,64.15), ('1 P',16.40,62.25), ('2 N',18.94,62.25),
     ('J12 T1S',19.3,47.2), ('1 P',21.05,41.10), ('2 N',21.05,43.64),
-    ('J13 DC OUT',13.5,53.25), ('1 +',15.15,48.55), ('2 0V',15.15,51.09),
+    ('J13 DC TEST',6.0,48.3), ('1 +',4.6,49.9), ('2 0V',4.9,52.44),
     ('J15 SEL',20.3,59.0), ('1 24V',18.4,64.15), ('3 REG',18.30,69.23),
 ):
     connector_mark(label, x, y, pcbnew.B_SilkS)
@@ -162,14 +164,16 @@ def add_c(ref, value, x, y, net1, net2, footprint='C_0603_1608Metric', rot=0, dn
 # Optional 24 V power splitter on the perforated tab. The two 100 uH series
 # inductors tap the T1S rails into a Schottky bridge, then R6 and C13/C14 form
 # the unregulated output filter. J8 accepts a pin-compatible 3-pin buck module.
-L2=add_fp('L2','TDK CLF6045NIT-101M-D 100uH','PowerSplit','L_CLF6045N_6.3x6.0',7.50,50.50,0,{1:'T1S_P',2:'PWR_AC_P'})
-L3=add_fp('L3','TDK CLF6045NIT-101M-D 100uH','PowerSplit','L_CLF6045N_6.3x6.0',17.85,50.50,180,{1:'T1S_N',2:'PWR_AC_N'})
+L2=add_fp('L2','TDK CLF6045NIT-101M-D 100uH','PowerSplit','L_CLF6045N_6.3x6.0',7.75,51.00,0,{1:'T1S_P',2:'PWR_AC_P'})
+L3=add_fp('L3','TDK CLF6045NIT-101M-D 100uH','PowerSplit','L_CLF6045N_6.3x6.0',17.85,52.00,180,{1:'T1S_N',2:'PWR_AC_N'})
 D3=add_fp('D3','CDBHM160L-HF','PowerSplit','Bridge_MBS_4Corner',13.00,56.55,180,
           {'N':'PWR_OUT_N','P':'RECT_P','A':'PWR_AC_N','B':'PWR_AC_P'})
-R6=add_r('R6','4.7R 1W',5.10,53.75,'RECT_P','PWR_OUT_P','R_2010_5025Metric',0)
+R6=add_r('R6','4.7R 1W',5.10,56.50,'RECT_P','PWR_OUT_P','R_2010_5025Metric',0)
 R6.Flip(R6.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 C13=add_c('C13','1uF 50V',17.00,56.00,'PWR_OUT_P','PWR_OUT_N','C_1206_3216Metric',90)
 C14=add_c('C14','10uF 50V',20.50,56.00,'PWR_OUT_P','PWR_OUT_N','C_1210_3225Metric',90)
+for cap in (C13, C14):
+    cap.Flip(cap.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 
 # Reset and SPI pulls.
 add_r('R1','10k',17.00,5.20,'3V3','CS_N')
@@ -500,8 +504,11 @@ track('T1S_P', pcbnew.B_Cu, [padxy(J3,1), (9.75,37.45), (8.7,38.5),
                             (12.0,62.8), padxy(bench_headers['J4'],1), padxy(J4,1)], 0.60)
 track('T1S_N', pcbnew.B_Cu, [padxy(J3,2), (14.25,31.50),
                             (14.25,37.8), (16.25,39.8), (16.25,46.0),
-                            (14.25,48.0), (14.25,56.5), (17.0,56.5), (18.94,58.44),
-                            padxy(bench_headers['J4'],2), (18.94,63.81), padxy(J4,2)], 0.60)
+                            (14.25,48.0), (14.25,51.0), (13.65,51.6)], 0.60)
+via('T1S_N', 13.65, 51.6)
+track('T1S_N', pcbnew.In1_Cu, [(13.65,51.6),(16.6,51.6),(18.94,53.94),
+                               padxy(bench_headers['J4'],2)], 0.60)
+track('T1S_N', pcbnew.B_Cu, [padxy(bench_headers['J4'],2),(18.94,63.81),padxy(J4,2)], 0.60)
 via('T1S_N', 16.25, 44.9)
 track('T1S_N', pcbnew.In1_Cu, [(16.25,44.9),(12.7,44.9),padxy(J5,2)], 0.60)
 via('T1S_P', 9.75, 47.0)
@@ -512,25 +519,29 @@ track('T1S_N', pcbnew.F_Cu, [(15.25,47.0), (18.0,47.0), padxy(L3,1)], 0.70)
 track('PWR_AC_P', pcbnew.F_Cu, [padxy(L2,2), padxy(D3,'B')], 0.50)
 track('PWR_AC_N', pcbnew.F_Cu, [padxy(L3,2), padxy(D3,'A')], 0.50)
 
-# The low profile series resistor uses the back of the board. The larger
-# parts, output filter, and plug-in buck socket are all on the front.
+# The low-profile resistor and filter capacitors use the back. Keep the
+# inductors, bridge, and plug-in connectors together on the front.
 rect_top = (11.8,60.25)
-rect_back = (2.0,53.75)
+rect_back = (2.0,56.50)
 positive_tap = (17.50,58.65)
+filter_positive = (15.65,54.525)
 return_tap = (14.90,58.65)
-resistor_tap = (8.65,53.75)
+resistor_tap = (8.65,55.25)
 for net, position in (('RECT_P', rect_top), ('RECT_P', rect_back),
-                      ('PWR_OUT_P', positive_tap), ('PWR_OUT_P', resistor_tap),
+                      ('PWR_OUT_P', resistor_tap),
+                      ('PWR_OUT_P', filter_positive),
                       ('PWR_OUT_N', return_tap)):
     via(net, *position)
 track('RECT_P', pcbnew.F_Cu, [padxy(D3,'P'), rect_top], 0.50)
-track('RECT_P', pcbnew.In2_Cu, [rect_top, (8.5,56.95),(5.2,56.95),rect_back], 0.60)
+track('RECT_P', pcbnew.In2_Cu, [rect_top,(8.5,56.95),(2.0,56.95),rect_back], 0.60)
 track('RECT_P', pcbnew.B_Cu, [rect_back, padxy(R6,1)], 0.50)
-track('PWR_OUT_P', pcbnew.B_Cu, [padxy(R6,2), resistor_tap], 0.50)
-track('PWR_OUT_P', pcbnew.F_Cu, [positive_tap, padxy(C13,1), padxy(C14,1)], 0.50)
-track('PWR_OUT_N', pcbnew.F_Cu, [padxy(D3,'N'),return_tap,(15.1,56.425),padxy(C13,2),padxy(C14,2)], 0.50)
-track('PWR_OUT_P', pcbnew.In2_Cu, [resistor_tap,(12.7,57.8),(15.9,57.8),(16.75,58.65),positive_tap], 0.60)
-track('PWR_OUT_P', pcbnew.B_Cu, [resistor_tap,(8.65,55.6),(7.3,56.95),(3.16,56.95),padxy(J8,1)], 0.60)
+track('PWR_OUT_P', pcbnew.B_Cu, [padxy(R6,2),resistor_tap], 0.50)
+track('PWR_OUT_P', pcbnew.B_Cu, [filter_positive,padxy(C13,1),padxy(C14,1)], 0.50)
+track('PWR_OUT_N', pcbnew.F_Cu, [padxy(D3,'N'),return_tap], 0.50)
+track('PWR_OUT_N', pcbnew.B_Cu, [return_tap,(16.075,57.475),padxy(C13,2),padxy(C14,2)], 0.50)
+track('PWR_OUT_P', pcbnew.In2_Cu, [resistor_tap,(11.0,55.25),(13.55,57.8),(15.9,57.8),(16.75,58.65),positive_tap], 0.60)
+track('PWR_OUT_P', pcbnew.In2_Cu, [(15.9,57.8),(16.2,57.5),(16.2,54.75),filter_positive], 0.60)
+track('PWR_OUT_P', pcbnew.B_Cu, [padxy(R6,2),(7.4125,57.5),(5.4125,59.5),(3.16,59.5),padxy(J8,1)], 0.60)
 track('PWR_OUT_N', pcbnew.In1_Cu, [return_tap,(15.275,56.6),(8.4,56.6),(7.1,55.3),
                                   (7.1,46.85),padxy(J6,2)], 0.65)
 track('PWR_OUT_N', pcbnew.In1_Cu, [(7.1,55.3),(5.70,56.7),padxy(J8,2)], 0.60)
@@ -540,18 +551,16 @@ track('PWR_OUT_P', pcbnew.In2_Cu, [positive_tap,(20.3,58.65),(21.1,59.45),padxy(
 track('REG_OUT', pcbnew.In2_Cu, [padxy(J8,3),(8.24,62.7),(9.24,63.7),
                                  (19.1,63.7),(19.1,67.23),padxy(J15,3)], 0.60)
 track('DC_OUT', pcbnew.In1_Cu, [padxy(J15,2),(18.9,66.69),(18.9,67.55),
-                                (17.7,68.75),(2.0,68.75),(1.0,67.75),
-                                (1.0,45.25),padxy(J6,1)], 0.65)
+                                (17.7,68.75),(2.0,68.75),(0.95,67.7),
+                                (0.95,45.3),padxy(J6,1)], 0.65)
 
 # The bench headers parallel their screw terminals pin for pin.
 for net, pin in (('T1S_P', 1), ('T1S_N', 2)):
     track(net, pcbnew.In2_Cu, [padxy(J3,pin),padxy(bench_headers['J3'],pin)], 0.50)
 track('T1S_P', pcbnew.In2_Cu, [padxy(J5,1),(16.4,41.1),padxy(bench_headers['J5'],1)], 0.50)
 track('T1S_N', pcbnew.B_Cu, [(16.25,43.64),padxy(bench_headers['J5'],2)], 0.50)
-track('DC_OUT', pcbnew.F_Cu, [padxy(J6,1),(7.4,41.25),(8.2,42.05),
-                              (8.2,44.8),(9.15,45.75),(11.6,45.75),padxy(bench_headers['J6'],1)], 0.50)
-track('PWR_OUT_N', pcbnew.In2_Cu, [padxy(J6,2),(7.7,47.45),(7.7,51.0),
-                                   (12.37,51.0),padxy(bench_headers['J6'],2)], 0.50)
+track('DC_OUT', pcbnew.In1_Cu, [(0.95,49.9),padxy(bench_headers['J6'],1)], 0.50)
+track('PWR_OUT_N', pcbnew.In1_Cu, [(7.1,52.44),padxy(bench_headers['J6'],2)], 0.50)
 # Tie the three backside VDDA bypass ground pads to the inner-1 plane and the
 # top-side ground pour with one short B.Cu trunk and a stitching via.
 via('GND',18.00,11.00)
