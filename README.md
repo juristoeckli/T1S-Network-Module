@@ -6,7 +6,7 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 
 | Variant | Size | Files |
 | --- | --- | --- |
-| Breakaway power addon | 23 × 93 mm | [KiCad project](hardware/T1S_W5500_Lite.kicad_pro) · [Schematic](hardware/T1S_W5500_Lite.kicad_sch) · [Gerber and drill ZIP](hardware/T1S_W5500_Lite_bare_PCB.zip) · [BOM](hardware/bom.csv) |
+| Breakaway power addon | 23 × 80.5 mm | [KiCad project](hardware/T1S_W5500_Lite.kicad_pro) · [Schematic](hardware/T1S_W5500_Lite.kicad_sch) · [Gerber and drill ZIP](hardware/T1S_W5500_Lite_bare_PCB.zip) · [BOM](hardware/bom.csv) |
 | Prototype A without power extraction | 23 × 35 mm | [KiCad and fabrication files](hardware/end_only/prototype/README.md) |
 
 | Original W5500 Lite module | T1S Network Module with breakaway addon |
@@ -18,7 +18,11 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 
 ![Angled KiCad render of the populated red PCB with terminals, headers, and power components](hardware/kicad/board_3d_populated.png)
 
-Populated view with representative component models. The optional buck module socket is empty.
+Populated view with representative component models. The optional buck module socket is empty. Install the two ESP host headers from the underside, with their long pins toward the ESP socket. The screw terminals, bench headers, buck socket, and inductors mount on top.
+
+| Top view | Bottom view |
+| --- | --- |
+| <img src="hardware/kicad/board_3d_top.png" alt="Top view with the outward-facing screw terminals and five bench headers" width="190"> | <img src="hardware/kicad/board_3d_bottom.png" alt="Bottom view showing the two downward-facing ESP host headers" width="190"> |
 
 <details>
 <summary>Bare PCB view</summary>
@@ -29,15 +33,17 @@ Populated view with representative component models. The optional buck module so
 
 ## Power addon
 
-| Connector | Function |
-| --- | --- |
-| J3 | Main board T1S bus |
-| J4 / J5 | T1S IN at the far end and T1S THROUGH near the main board |
-| J6 | Filtered, unregulated DC from the nominal 24 V bus |
-| J7 | Regulated DC from the module installed in J8 |
-| J8 | 2.54 mm buck module socket. Pin 1 VIN, pin 2 GND, pin 3 VOUT. |
+| Screw terminal | Wire entry | 2.54 mm bench header | Pins 1 / 2 |
+| --- | --- | --- | --- |
+| J3 · Main board T1S bus | Main board end | J10 | T1S_P / T1S_N |
+| J4 · T1S IN | Addon far end | J11 | T1S_P / T1S_N |
+| J5 · T1S THROUGH | Addon right edge, near the neck | J12 | T1S_P / T1S_N |
+| J6 · Filtered DC out | Addon left edge | J13 | Filtered DC positive / return |
+| J7 · Regulated DC out | Addon right edge | J14 | Buck VOUT / return |
 
-J3, J4, and J5 share the same T1S pair and line up pin for pin. Only the two T1S traces cross the breakaway neck. The extraction branch has a **250 mA shared design target** across the J6 load and J8 input. J6 voltage varies with source voltage and load.
+J3, J4, and J5 share the same T1S pair. Use J3 as the end connector when the addon is removed. Only the two T1S traces cross the breakaway neck. The bench headers are wired in parallel with their terminals and carry any DC present on those pins.
+
+J8 is the 2.54 mm buck module socket. Pin 1 is VIN, pin 2 is GND, and pin 3 is VOUT. The extraction branch has a **250 mA shared design target** across the J6 load and J8 input. J6 voltage varies with source voltage and load.
 
 ## Prototype status and next steps
 

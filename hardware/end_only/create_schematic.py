@@ -303,6 +303,8 @@ def main() -> None:
             "L2": (348, 81), "L3": (348, 104), "D3": (350, 129),
             "R6": (350, 154), "C13": (350, 177), "C14": (350, 199),
             "J6": (387, 154), "J8": (348, 232), "J7": (390, 232),
+            "J10": (285, 195), "J11": (340, 255), "J12": (387, 79),
+            "J13": (387, 177), "J14": (390, 255),
         })
 
     anchors = {ref: tuple(round(v / 1.27) * 1.27 for v in point)
@@ -315,7 +317,8 @@ def main() -> None:
         if ref == "U1": kind, lib_id, pin_numbers = "LAN8651", ids["LAN8651"], [str(i) for i in range(1, 34)]
         elif ref in ("J1", "J2"): kind, lib_id, pin_numbers = "J6", ids["J6"], [str(i) for i in range(1, 7)]
         elif ref in ("JTERM", "J9"): kind, lib_id, pin_numbers = "J3", ids["J3"], ["1", "2", "3"]
-        elif ref in ("J3", "J4", "J5", "J6", "J7"): kind, lib_id, pin_numbers = "J2", ids["J2"], ["1", "2"]
+        elif ref in ("J3", "J4", "J5", "J6", "J7", "J10", "J11", "J12", "J13", "J14"):
+            kind, lib_id, pin_numbers = "J2", ids["J2"], ["1", "2"]
         elif ref == "J8": kind, lib_id, pin_numbers = "J3", ids["BUCK"], ["1", "2", "3"]
         elif ref == "Y1": kind, lib_id, pin_numbers = "Y", ids["Y"], ["1", "2", "3", "4"]
         elif ref == "L1": kind, lib_id, pin_numbers = "CMC", ids["CMC"], ["1", "2", "3", "4"]
