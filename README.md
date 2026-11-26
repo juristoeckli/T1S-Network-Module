@@ -16,7 +16,16 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 
 ### 3D view
 
+![Angled KiCad render of the populated red PCB with terminals, headers, and power components](hardware/kicad/board_3d_populated.png)
+
+Populated view with representative component models. The optional buck module socket is empty.
+
+<details>
+<summary>Bare PCB view</summary>
+
 ![Angled KiCad render of the bare red PCB, showing the main board, perforated neck, and power addon](hardware/kicad/board_3d_render.png)
+
+</details>
 
 ## Power addon
 
