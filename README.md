@@ -22,7 +22,7 @@ Populated view with representative component models. The optional buck module so
 
 | Top view | Bottom view |
 | --- | --- |
-| <img src="hardware/kicad/board_3d_top.png" alt="Top view with labeled screw terminals, four bench headers, and the DC selector" width="190"> | <img src="hardware/kicad/board_3d_bottom.png" alt="Bottom view showing the two ESP host headers and their pin labels" width="190"> |
+| <img src="hardware/kicad/board_3d_top.png" alt="Top view showing J16 GND and 3V3, the labeled screw terminals, and the DC selector" width="190"> | <img src="hardware/kicad/board_3d_bottom.png" alt="Bottom view showing pin labels for the ESP host headers and power addon connectors" width="190"> |
 
 <details>
 <summary>Bare PCB view</summary>
@@ -30,6 +30,10 @@ Populated view with representative component models. The optional buck module so
 ![Angled KiCad render of the bare red PCB, showing the main board, perforated neck, and power addon](hardware/kicad/board_3d_render.png)
 
 </details>
+
+## Main board power header
+
+J16 is a 2.54 mm header that exposes the main board’s host supply for bench access. Pin 1 is marked `GND` and pin 2 is marked `3V3`.
 
 ## Power addon
 
@@ -43,6 +47,8 @@ The addon body is **23 × 33 mm** beside the **23 × 35 mm** main board. The per
 | J6 · DC OUT | Addon left edge | J13 | Selected DC positive / return |
 
 J3, J4, and J5 share the same T1S pair. Use J3 as the end connector when the addon is removed. Only the two T1S traces cross the breakaway neck. The bench headers are wired in parallel with their terminals and carry any DC present on those pins.
+
+The addon prints each connector’s function on the top and its pin map beside the pads on the bottom. The legends use `P` and `N` for the T1S pair, and `+` and `0V` for the DC output and return.
 
 J8 is the 2.54 mm buck module socket. Pin 1 is VIN, pin 2 is GND, and pin 3 is VOUT. J15 selects the source for J6 and J13. Move the single shunt with power disconnected.
 

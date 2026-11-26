@@ -13,8 +13,9 @@ J9 is the termination selector called JTERM in the design notes. J15 selects the
 ### Through-hole assembly
 
 - Install J1 and J2 on the bottom with the long pins facing the ESP socket. Pin spacing, hole positions, and pin assignments match the preceding layout.
-- Install J3–J6, J8, J9, J15, and the optional 2.54 mm bench headers J10–J13 on the top. The SMD placement file lists R6 and the small bypass components on the bottom.
+- Install J3–J6, J8, J9, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists R6 and the small bypass components on the bottom.
 - J10 parallels J3, J11 parallels J4, J12 parallels J5, and J13 parallels J6. Both pins match their terminal's numbering and carry the same voltage.
+- J16 exposes the host supply on the main board. Its labeled pins are 1 (`GND`) and 2 (`3V3`).
 - J5 faces J3 across the breakaway so a cable can link the two terminals after separation. On the joined board, J4 faces the far end and J6 faces left.
 
 To regenerate the sidecar from the repository root, run `hardware/kicad_create_board.py`, then `hardware/end_only/create_schematic.py hardware` with KiCad's Python. The second command links the schematic and board references.
@@ -123,6 +124,7 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | J8 | 3-pin female socket for buck module | 2.54 mm lead pitch, through-hole | 1=VIN, 2=GND, 3=VOUT; confirm module pinout and voltage range |
 | J10–J13 | 2-pin male bench headers | 2.54 mm pitch, through-hole | J3–J6 equivalents, respectively |
 | J15 | 3-pin male header and one 2-pin shunt | 2.54 mm pitch, through-hole | 1–2 filtered DC, 2–3 buck output |
+| J16 | 2-pin male bench header | 2.54 mm pitch, through-hole | 1 GND, 2 host 3.3 V |
 | L2, L3 | TDK CLF6045NIT-101M-D, 100 µH | 6.3 × 6.0 mm shielded SMD | Optional power extraction; confirm sourcing and thermal behavior |
 | D3 | Comchip CDBHM160L-HF Schottky bridge | MBS, 60 V, 1 A | Optional power extraction |
 | R6 | 4.7 Ω, 1 W | 2010 / 5025 metric | Series output resistor; dissipates about 0.29 W at 250 mA |

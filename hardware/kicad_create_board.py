@@ -78,6 +78,10 @@ J8 = add_fp('J8','3-PIN BUCK SOCKET','PowerSplit','Regulator_3Pin_Socket',5.70,6
 J15 = add_fp('J15','DC OUTPUT SELECT','Connector_PinHeader_2.54mm',
              'PinHeader_1x03_P2.54mm_Vertical',21.10,64.15,0,
              {1:'PWR_OUT_P',2:'DC_OUT',3:'REG_OUT'})
+# The host supply planes feed this bench header directly through its pads.
+J16 = add_fp('J16','HOST 3V3 ACCESS','Connector_PinHeader_2.54mm',
+             'PinHeader_1x02_P2.54mm_Vertical',10.23,2.3,90,
+             {1:'GND',2:'3V3'})
 
 # Optional bench headers wired pin-for-pin with the corresponding terminals.
 bench_headers = {}
@@ -91,15 +95,47 @@ for ref, terminal, x, y, rotation, pair in (
         ref, f'{terminal} TEST', 'Connector_PinHeader_2.54mm',
         'PinHeader_1x02_P2.54mm_Vertical', x, y, rotation,
         {1: pair[0], 2: pair[1]})
-for label,x,y in [('J3 BUS',18.9,31.35),('J4 T1S IN',5.2,65.45),('J5 THRU',18.8,38.60),
-                  ('J6 DC OUT',4.2,54.65),('1:+   2:0V',4.4,56.15),('J8 BUCK',5.7,63.85),('J9 TERM',4.2,28.4),
-                  ('VIN',3.16,58.5),('GND',5.70,58.5),('OUT',8.24,58.5),
-                  ('J10',11.50,23.6),('J11',11.55,61.9),('J12',18.50,46.0),
-                  ('J13',9.0,54.3),('J15 1-2 24V',6.1,68.55),('2-3 REG',6.1,70.0),('J15',21.95,60.25)]:
-    t=pcbnew.PCB_TEXT(board); t.SetText(label); t.SetPosition(pt(x,y)); t.SetLayer(pcbnew.F_SilkS)
-    if label == 'J15':
-        t.SetTextAngle(pcbnew.EDA_ANGLE(90, pcbnew.DEGREES_T))
-    t.SetTextSize(pt(0.80,0.80)); t.SetTextThickness(mm(0.12)); board.Add(t)
+
+def connector_mark(label, x, y, layer=pcbnew.F_SilkS, angle=0):
+    marking = pcbnew.PCB_TEXT(board)
+    marking.SetText(label)
+    marking.SetPosition(pt(x,y))
+    marking.SetLayer(layer)
+    marking.SetMirrored(layer == pcbnew.B_SilkS)
+    marking.SetTextAngle(pcbnew.EDA_ANGLE(angle, pcbnew.DEGREES_T))
+    marking.SetTextSize(pt(0.80,0.80))
+    marking.SetTextThickness(mm(0.12))
+    board.Add(marking)
+
+
+# Top-side legends identify the connector and key its pins by number.
+for label, x, y in (
+    ('J3 BUS',18.9,31.35), ('J9 TERM',4.2,28.4), ('J10',11.50,23.6),
+    ('J16',15.80,0.90), ('GND',7.20,2.3), ('3V3',15.80,2.3),
+    ('J4 T1S IN',5.2,65.45), ('1:P  2:N',5.2,66.7), ('J5 THRU',18.8,38.60),
+    ('J12 T1S',18.9,46.0), ('1:P',21.45,41.10), ('2:N',21.45,43.64),
+    ('J11 T1S',12.15,61.9),
+    ('J6/J13 DC',5.1,54.65), ('1:+  2:0V',4.7,56.15),
+    ('J8 BUCK',5.7,63.85), ('VIN',3.16,58.5), ('GND',5.70,58.5), ('OUT',8.24,58.5),
+    ('J15 1-2 24V',6.1,68.55), ('2-3 REG',6.1,70.0),
+):
+    connector_mark(label, x, y)
+connector_mark('J15', 21.95, 60.25, angle=90)
+
+# The bottom has room for a full, pad-adjacent pin legend. In KiCad these
+# positions use top-view coordinates and the text is mirrored for viewing below.
+for label, x, y in (
+    ('J4 T1S IN',13.40,69.85), ('1 P',13.25,68.05), ('2 N',16.75,68.05),
+    ('J5 T1S THRU',12.65,46.4), ('1 P',14.4,45.1), ('2 N',10.9,45.1),
+    ('J6 DC OUT',5.4,47.2), ('1 +',7.5,41.25), ('2 0V',8.1,44.75),
+    ('J8 BUCK',5.7,65.0), ('VIN',3.16,63.2), ('GND',5.70,63.2), ('OUT',8.24,63.2),
+    ('J11 T1S',11.75,64.15), ('1 P',16.40,62.25), ('2 N',18.94,62.25),
+    ('J12 T1S',19.3,47.2), ('1 P',21.05,41.10), ('2 N',21.05,43.64),
+    ('J13 DC OUT',13.5,53.25), ('1 +',15.15,48.55), ('2 0V',15.15,51.09),
+    ('J15 SEL',20.3,59.0), ('1 24V',18.4,64.15), ('3 REG',18.30,69.23),
+):
+    connector_mark(label, x, y, pcbnew.B_SilkS)
+connector_mark('2 OUT', 19.35, 66.69, pcbnew.B_SilkS, angle=90)
 
 # The host header legend reads from the bottom, where the pins plug into the ESP.
 for x, ref, names in ((4.25, 'J1', ('GND','GND','MOSI','SCK','CS','INT')),
@@ -107,14 +143,7 @@ for x, ref, names in ((4.25, 'J1', ('GND','GND','MOSI','SCK','CS','INT')),
     for y, label in [(1.85, ref), *[(3.50 + i * 2.54, name) for i, name in enumerate(names)]]:
         if label == 'MISO':
             y += 1.1  # Clear the ferrite and mark the terminal end of this row.
-        marking = pcbnew.PCB_TEXT(board)
-        marking.SetText(label)
-        marking.SetPosition(pt(x,y))
-        marking.SetLayer(pcbnew.B_SilkS)
-        marking.SetMirrored(True)
-        marking.SetTextSize(pt(0.80,0.80))
-        marking.SetTextThickness(mm(0.12))
-        board.Add(marking)
+        connector_mark(label, x, y, pcbnew.B_SilkS)
 
 # U1 pin map is from Microchip LAN8651B 32-VQFN datasheet; rotate so TRX pads face the T1S connector.
 u1map = {
@@ -233,7 +262,7 @@ def autoroute_all():
     layer_index={pcbnew.F_Cu:0,pcbnew.B_Cu:1}
     pads=[]
     for fp in board.GetFootprints():
-        if fp.GetReference() in ('J4','J5','J6','J8','J10','J11','J12','J13','J15',
+        if fp.GetReference() in ('J4','J5','J6','J8','J10','J11','J12','J13','J15','J16',
                                  'L2','L3','D3','R6','C13','C14'):
             # Optional sidecar terminals use explicit wide tracks below;
             # keep the coarse router inside the 23 mm main-board envelope.

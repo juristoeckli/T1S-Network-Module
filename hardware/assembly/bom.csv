@@ -23,6 +23,7 @@
 "J12","J5 TEST","Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical","1",""
 "J13","J6 TEST","Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical","1",""
 "J15","DC OUTPUT SELECT","Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","1",""
+"J16","HOST 3V3 ACCESS","Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical","1",""
 "L1","ACT1210D-131-2P-TL00","Filter:CMC_TDK_ACT1210D_3.2x2.5mm","1",""
 "L2,L3","TDK CLF6045NIT-101M-D 100uH","PowerSplit:L_CLF6045N_6.3x6.0","2",""
 "R1-R3","10k","Resistor_SMD:R_0603_1608Metric","3",""
