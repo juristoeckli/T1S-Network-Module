@@ -1,0 +1,23 @@
+Qty,References,Value,Footprint,DNP,Manufacturer,MPN,Notes
+1,U1,LAN8651B1-E/LMX,LAN8651_LMX_VQFN-32_5x5mm_EP3.4x3.4mm,No,Microchip,LAN8651B1-E/LMX,32-VQFN with 3.4 mm exposed pad. Confirm sourcing before assembly.
+1,Y1,25MHz ABM8G,Crystal_SMD_3225-4Pin_3.2x2.5mm,No,Abracon,ABM8G-25.000MHZ-D4Y-T,10 pF load; verify startup on assembled board
+2,"C1, C2",15pF C0G 50V 0402,C_0402_1005Metric,No,Murata,GRM1555C1H150JA01,Crystal load caps; CL=15pF gives ~12 pF loaded with 2-5 pF stray
+3,"R1, R2, R3",10k 1% 0603,R_0603_1608Metric,No,Yageo,RC0603FR-0710KL,Pull-ups for CS_N RESET_N IRQ_N
+1,R4,12.4k 1% 0603,R_0603_1608Metric,No,Yageo,RC0603FR-0712K4L,RBIAS resistor; use 1% tolerance
+1,R5,100R 1% 0.25W 1206,R_1206_3216Metric,No,Yageo,RC1206FR-07100RL,Fit on all modules. Jumper JTERM 1-2 enables at the segment end. Park at 2-3 elsewhere.
+1,C3,4.7uF 10V X5R 0805,C_0805_2012Metric,No,Murata,GRM21BR61A475KA73L,CCOMP; use X5R or X7R; check LAN8651 ref circuit
+1,C4,10uF 10V X5R 0805,C_0805_2012Metric,No,Murata,GRM21BR61A106KE18L,3V3 bulk bypass
+2,"C5, C8",100nF 25V X7R 0603,C_0603_1608Metric,No,Murata,GRM188R71E104KA01D,3V3 / VDDA high-freq bypass
+2,"C6, C9",10nF 25V X7R 0603,C_0603_1608Metric,No,Murata,GRM188R71E103KA01D,3V3 / VDDA ultra-high-freq bypass
+1,C7,10uF 10V X5R 0805,C_0805_2012Metric,No,Murata,GRM21BR61A106KE18L,VDDA bulk bypass; on B.Cu
+1,C10,100nF 100V X7R 0805,C_0805_2012Metric,No,Murata,GRM21BR72A104KAC4,T1S AC-coupling cap; 100V for bus voltage margin
+1,C11,100nF 100V X7R 0805,C_0805_2012Metric,No,Murata,GRM21BR72A104KAC4,T1S AC-coupling cap; 100V for bus voltage margin
+1,C12,100nF 100V X7R 0603,C_0603_1608Metric,No,Murata,GRM188R72A104MA35D,Termination DC-block; 100V rating
+1,FB1,Ferrite bead 600R@100MHz 0603,R_0603_1608Metric,No,Murata,BLM18KG601TN1D,3V3-to-VDDA ferrite; verify current rating vs supply; >200mA headroom
+1,L1,CMC TDK ACT1210D-131 2P,CMC_TDK_ACT1210D_3.2x2.5mm,No,TDK,ACT1210D-131-2P-TL00,Common-mode choke on T1S pair
+2,"D1, D2",ESD suppressor 50V 0603,D_0603_1608Metric,No,Panasonic,EZAEG3W11AV,50V; validate max bus CM voltage and surge transients vs rating
+2,"J1, J2",1x6 2.54mm pin header,PinHeader_1x06_P2.54mm_Vertical,No,Würth Elektronik,61300611121,Verify pin-1 orientation against host controller before assembly
+1,J3,Phoenix PT 1.5 2P 3.5mm H,TerminalBlock_Phoenix_PT-1_5-2-3.5-H_1x02_P3.50mm_Horizontal,No,Phoenix Contact,1984617,Confirm wire-entry orientation and enclosure clearance
+1,JTERM,1x3 2.54mm pin header,PinHeader_1x03_P2.54mm_Vertical,No,Würth Elektronik,61300311121,Supply one 2.54 mm two-pin shunt per board. Park on 2-3 for initial bring-up.
+4,"C13, C15, C17, C19",10nF 16V X7R 0402,C_0402_1005Metric,No,Murata,GRM155R71C103KA01D,LAN8651 local power bypass.
+4,"C14, C16, C18, C20",100nF 16V X7R 0402,C_0402_1005Metric,No,Murata,GRM155R71C104KA88D,LAN8651 local power bypass.

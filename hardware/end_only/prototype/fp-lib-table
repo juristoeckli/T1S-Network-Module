@@ -1,0 +1,13 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Filter")(type "KiCad")(uri "${KIPRJMOD}/footprints/Filter.pretty")(options "")(descr "Project local footprints for the T1S adapter"))
+  (lib (name "ModuleConnectors")(type "KiCad")(uri "${KIPRJMOD}/footprints/ModuleConnectors.pretty")(options "")(descr "Connectors with outlines on the fabrication layer"))
+  (lib (name "ModuleIC")(type "KiCad")(uri "${KIPRJMOD}/footprints/ModuleIC.pretty")(options "")(descr "LAN8651 LMX package"))
+  (lib (name "Capacitor_SMD")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Capacitor_SMD.pretty")(options "")(descr ""))
+  (lib (name "Resistor_SMD")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Resistor_SMD.pretty")(options "")(descr ""))
+  (lib (name "Diode_SMD")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Diode_SMD.pretty")(options "")(descr ""))
+  (lib (name "Package_DFN_QFN")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Package_DFN_QFN.pretty")(options "")(descr ""))
+  (lib (name "Crystal")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Crystal.pretty")(options "")(descr ""))
+  (lib (name "Connector_PinHeader_2.54mm")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/Connector_PinHeader_2.54mm.pretty")(options "")(descr ""))
+  (lib (name "TerminalBlock_Phoenix")(type "KiCad")(uri "${KICAD9_FOOTPRINT_DIR}/TerminalBlock_Phoenix.pretty")(options "")(descr ""))
+)

@@ -1,0 +1,799 @@
+(kicad_symbol_lib (version 20231120) (generator "kicad_symbol_editor") (symbol "LAN8651B"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "U"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "LAN8651B1-E/LMX"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "LAN8651B1-E/LMX"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "10BASE-T1S MAC-PHY SPI" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "LAN8651B_1_1"
+    (rectangle (start -15.24 -20.32) (end 15.24 20.32)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin output line
+  (at -17.7800 -19.0500 0)
+  (length 2.5400)
+  (name "INH" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 -16.5100 0)
+  (length 2.5400)
+  (name "VSS" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 -13.9700 0)
+  (length 2.5400)
+  (name "VSS" (effects (font (size 1.0 1.0))))
+  (number "3" (effects (font (size 1.0 1.0))))
+)(pin power_in line
+  (at -17.7800 -11.4300 0)
+  (length 2.5400)
+  (name "TEST" (effects (font (size 1.0 1.0))))
+  (number "4" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 -8.8900 0)
+  (length 2.5400)
+  (name "VSS" (effects (font (size 1.0 1.0))))
+  (number "5" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 -6.3500 0)
+  (length 2.5400)
+  (name "DNC" (effects (font (size 1.0 1.0))))
+  (number "6" (effects (font (size 1.0 1.0))))
+)(pin power_in line
+  (at -17.7800 -3.8100 0)
+  (length 2.5400)
+  (name "VDDP" (effects (font (size 1.0 1.0))))
+  (number "7" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at -17.7800 -1.2700 0)
+  (length 2.5400)
+  (name "RESET_N" (effects (font (size 1.0 1.0))))
+  (number "8" (effects (font (size 1.0 1.0))))
+)(pin output line
+  (at -17.7800 1.2700 0)
+  (length 2.5400)
+  (name "IRQ_N" (effects (font (size 1.0 1.0))))
+  (number "9" (effects (font (size 1.0 1.0))))
+)(pin output line
+  (at -17.7800 3.8100 0)
+  (length 2.5400)
+  (name "SDO" (effects (font (size 1.0 1.0))))
+  (number "10" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at -17.7800 6.3500 0)
+  (length 2.5400)
+  (name "CS_N" (effects (font (size 1.0 1.0))))
+  (number "11" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at -17.7800 8.8900 0)
+  (length 2.5400)
+  (name "SCLK" (effects (font (size 1.0 1.0))))
+  (number "12" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at -17.7800 11.4300 0)
+  (length 2.5400)
+  (name "SDI" (effects (font (size 1.0 1.0))))
+  (number "13" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 13.9700 0)
+  (length 2.5400)
+  (name "DIOB1" (effects (font (size 1.0 1.0))))
+  (number "14" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 16.5100 0)
+  (length 2.5400)
+  (name "DNC" (effects (font (size 1.0 1.0))))
+  (number "15" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -17.7800 19.0500 0)
+  (length 2.5400)
+  (name "DIOB0" (effects (font (size 1.0 1.0))))
+  (number "16" (effects (font (size 1.0 1.0))))
+)(pin power_in line
+  (at 17.7800 -19.0500 180)
+  (length 2.5400)
+  (name "VDDP" (effects (font (size 1.0 1.0))))
+  (number "17" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 17.7800 -16.5100 180)
+  (length 2.5400)
+  (name "DIOA0" (effects (font (size 1.0 1.0))))
+  (number "18" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 17.7800 -13.9700 180)
+  (length 2.5400)
+  (name "DIOA1" (effects (font (size 1.0 1.0))))
+  (number "19" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 17.7800 -11.4300 180)
+  (length 2.5400)
+  (name "DIOA2" (effects (font (size 1.0 1.0))))
+  (number "20" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at 17.7800 -8.8900 180)
+  (length 2.5400)
+  (name "CCOMP" (effects (font (size 1.0 1.0))))
+  (number "21" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 17.7800 -6.3500 180)
+  (length 2.5400)
+  (name "DIOA3" (effects (font (size 1.0 1.0))))
+  (number "22" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 17.7800 -3.8100 180)
+  (length 2.5400)
+  (name "DIOA4" (effects (font (size 1.0 1.0))))
+  (number "23" (effects (font (size 1.0 1.0))))
+)(pin output line
+  (at 17.7800 -1.2700 180)
+  (length 2.5400)
+  (name "WAKE_OUT" (effects (font (size 1.0 1.0))))
+  (number "24" (effects (font (size 1.0 1.0))))
+)(pin power_in line
+  (at 17.7800 1.2700 180)
+  (length 2.5400)
+  (name "VDDAU" (effects (font (size 1.0 1.0))))
+  (number "25" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at 17.7800 3.8100 180)
+  (length 2.5400)
+  (name "RBIAS" (effects (font (size 1.0 1.0))))
+  (number "26" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at 17.7800 6.3500 180)
+  (length 2.5400)
+  (name "XTI" (effects (font (size 1.0 1.0))))
+  (number "27" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 17.7800 8.8900 180)
+  (length 2.5400)
+  (name "XTO" (effects (font (size 1.0 1.0))))
+  (number "28" (effects (font (size 1.0 1.0))))
+)(pin power_in line
+  (at 17.7800 11.4300 180)
+  (length 2.5400)
+  (name "VDDA" (effects (font (size 1.0 1.0))))
+  (number "29" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at 17.7800 13.9700 180)
+  (length 2.5400)
+  (name "TRXP" (effects (font (size 1.0 1.0))))
+  (number "30" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at 17.7800 16.5100 180)
+  (length 2.5400)
+  (name "TRXN" (effects (font (size 1.0 1.0))))
+  (number "31" (effects (font (size 1.0 1.0))))
+)(pin input line
+  (at 17.7800 19.0500 180)
+  (length 2.5400)
+  (name "WAKE_IN" (effects (font (size 1.0 1.0))))
+  (number "32" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 0.0000 22.8600 270)
+  (length 2.5400)
+  (name "VSS_EP" (effects (font (size 1.0 1.0))))
+  (number "33" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Resistor"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "R"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Resistor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Resistor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "resistor" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Resistor_1_1"
+    (rectangle (start -1.27 -0.762) (end 1.27 0.762)
+          (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 3.8100 0.0000 180)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Capacitor"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "C"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Capacitor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Capacitor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "capacitor" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Capacitor_1_1"
+    (polyline (pts (xy -0.635 -1.27) (xy -0.635 1.27))
+          (stroke (width 0.508) (type default)) (fill (type none)))
+        (polyline (pts (xy 0.635 -1.27) (xy 0.635 1.27))
+          (stroke (width 0.508) (type default)) (fill (type none)))
+    (pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 3.8100 0.0000 180)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Ferrite"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "FB"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Ferrite bead"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Ferrite bead"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "ferrite" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Ferrite_1_1"
+    (rectangle (start -2.54 -2.54) (end 2.54 2.54)
+  (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 3.8100 0.0000 180)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "ESD_Suppressor"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "D"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "ESD suppressor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "ESD suppressor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "diode" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "ESD_Suppressor_1_1"
+    (polyline (pts (xy -0.9 -1.27) (xy -0.9 1.27) (xy 0.9 0) (xy -0.9 -1.27))
+          (stroke (width 0) (type default)) (fill (type background)))
+        (polyline (pts (xy 1.27 -1.27) (xy 1.27 1.27))
+          (stroke (width 0.508) (type default)) (fill (type none)))
+    (pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 3.8100 0.0000 180)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Crystal_4Pin"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "Y"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Crystal"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Crystal"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "crystal" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Crystal_4Pin_1_1"
+    (rectangle (start -1.524 -3.81) (end 1.524 3.81)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -5.0800 -2.5400 0)
+  (length 2.5400)
+  (name "XTI" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -5.0800 2.5400 0)
+  (length 2.5400)
+  (name "NC" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 5.0800 2.5400 180)
+  (length 2.5400)
+  (name "XTO" (effects (font (size 1.0 1.0))))
+  (number "3" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 5.0800 -2.5400 180)
+  (length 2.5400)
+  (name "NC" (effects (font (size 1.0 1.0))))
+  (number "4" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "CommonModeChoke_4Pin"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "L"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Common-mode choke"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Common-mode choke"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "choke" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "CommonModeChoke_4Pin_1_1"
+    (rectangle (start -2.54 -3.81) (end 2.54 3.81)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -5.0800 -2.5400 0)
+  (length 2.5400)
+  (name "IN+" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -5.0800 2.5400 0)
+  (length 2.5400)
+  (name "IN-" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 5.0800 2.5400 180)
+  (length 2.5400)
+  (name "OUT-" (effects (font (size 1.0 1.0))))
+  (number "3" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 5.0800 -2.5400 180)
+  (length 2.5400)
+  (name "OUT+" (effects (font (size 1.0 1.0))))
+  (number "4" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Connector_01x06"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "J"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "1x06 connector"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "1x06 connector"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "connector" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Connector_01x06_1_1"
+    (rectangle (start -1.27 -7.6200) (end 1.27 7.6200)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 -6.3500 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 -3.8100 0)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 -1.2700 0)
+  (length 2.5400)
+  (name "3" (effects (font (size 1.0 1.0))))
+  (number "3" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 1.2700 0)
+  (length 2.5400)
+  (name "4" (effects (font (size 1.0 1.0))))
+  (number "4" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 3.8100 0)
+  (length 2.5400)
+  (name "5" (effects (font (size 1.0 1.0))))
+  (number "5" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 6.3500 0)
+  (length 2.5400)
+  (name "6" (effects (font (size 1.0 1.0))))
+  (number "6" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Connector_01x03"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "J"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "1x03 connector"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "1x03 connector"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "connector" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Connector_01x03_1_1"
+    (rectangle (start -1.27 -3.8100) (end 1.27 3.8100)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 -2.5400 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 2.5400 0)
+  (length 2.5400)
+  (name "3" (effects (font (size 1.0 1.0))))
+  (number "3" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Connector_01x02"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "J"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "1x02 connector"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "1x02 connector"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "connector" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Connector_01x02_1_1"
+    (rectangle (start -1.27 -2.5400) (end 1.27 2.5400)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 -1.2700 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 1.2700 0)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Power_Flag"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "#FLG"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "PWR_FLAG"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "PWR_FLAG"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (symbol "Power_Flag_1_1"
+    (polyline (pts (xy 0 1.27) (xy 0 2.54) (xy -1.27 3.18) (xy 0 3.81) (xy 1.27 3.18) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none)))
+    (pin power_out line
+  (at 0.0000 0.0000 90)
+  (length 1.2700)
+  (name "Power" (effects (font (size 1.0 1.0)) (hide yes)))
+  (number "1" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Power_Inductor"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "L"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Power inductor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Power inductor"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "inductor" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Power_Inductor_1_1"
+    (rectangle (start -2.54 -2.54) (end 2.54 2.54)
+  (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "1" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 3.8100 0.0000 180)
+  (length 2.5400)
+  (name "2" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Schottky_Bridge"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "D"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Schottky bridge"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Schottky bridge"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (symbol "Schottky_Bridge_1_1"
+    (rectangle (start -2.54 -3.81) (end 2.54 3.81) (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -5.0800 2.5400 0)
+  (length 2.5400)
+  (name "~" (effects (font (size 1.0 1.0))))
+  (number "B" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -5.0800 -2.5400 0)
+  (length 2.5400)
+  (name "~" (effects (font (size 1.0 1.0))))
+  (number "A" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 5.0800 2.5400 180)
+  (length 2.5400)
+  (name "+" (effects (font (size 1.0 1.0))))
+  (number "P" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at 5.0800 -2.5400 180)
+  (length 2.5400)
+  (name "-" (effects (font (size 1.0 1.0))))
+  (number "N" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+)(symbol "Buck_Socket"
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (property "Reference" "J"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Value" "Buck socket"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Footprint" ""
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Datasheet" "~"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+  (property "Description" "Buck socket"
+  (at 0.0000 0.0000 0)
+  (effects (font (size 1.27 1.27)) (hide yes))
+)
+(property "ki_keywords" "connector" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (symbol "Buck_Socket_1_1"
+    (rectangle (start -1.27 -3.8100) (end 4.0 3.8100)
+      (stroke (width 0) (type default)) (fill (type background)))
+    (pin passive line
+  (at -3.8100 -2.5400 0)
+  (length 2.5400)
+  (name "VIN" (effects (font (size 1.0 1.0))))
+  (number "1" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 0.0000 0)
+  (length 2.5400)
+  (name "GND" (effects (font (size 1.0 1.0))))
+  (number "2" (effects (font (size 1.0 1.0))))
+)(pin passive line
+  (at -3.8100 2.5400 0)
+  (length 2.5400)
+  (name "VOUT" (effects (font (size 1.0 1.0))))
+  (number "3" (effects (font (size 1.0 1.0))))
+)
+  )
+  (embedded_fonts no)
+))

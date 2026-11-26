@@ -1,0 +1,4 @@
+(sym_lib_table (version 7)
+  (lib (name "T1S_Local") (type "KiCad")
+    (uri "${KIPRJMOD}/T1S_Local.kicad_sym") (options "") (descr "Local MAC-PHY interface symbols"))
+)

@@ -1,0 +1,27 @@
+# Editor state, caches, and local attachments
+/.codex-attachments/
+/.kicad_config/
+*.kicad_prl
+*.kicad_pcb.lck
+*.kicad_sch.lck
+*.lck
+*-backups/
+fp-info-cache
+__pycache__/
+*.pyc
+
+# Local handoff and superseded CAD experiments
+/HANDOFF.md
+/hardware/end_only/*
+!/hardware/end_only/create_schematic.py
+!/hardware/end_only/export_gerbers.py
+!/hardware/end_only/prototype/
+
+# Publish the bare PCB archives and the current assembly files.
+**/fabrication/
+/hardware/kicad/*
+!/hardware/kicad/board_layout_render.png
+
+# OS metadata
+Thumbs.db
+.DS_Store

@@ -1,0 +1,147 @@
+# T1S plug-in interface — hardware design
+
+## Power addon prototype files
+
+The 23 × 93 mm board uses four copper layers and includes the aligned T1S terminals, the breakaway power addon, and the buck module socket. The bare PCB ZIP includes the routed outline and the five 0.6 mm nonplated perforations. Confirm the snap-off geometry with the board shop.
+
+- [Editable KiCad project](T1S_W5500_Lite.kicad_pro) and [schematic](T1S_W5500_Lite.kicad_sch)
+- [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
+- [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
+
+J9 is the termination selector called JTERM in the design notes. The buck converter plugs into J8 and its chosen output voltage appears at J7. J6 supplies the filtered, unregulated rail. The 250 mA target refers to the shared extraction branch current, which includes the J6 load and the buck module's input current. Check output voltage, temperature, and T1S communication on a first article. The LAN8651 bypass layout uses the shared capacitor banks described below. The separate [Prototype A](end_only/prototype/README.md) uses dedicated local bypass pairs and has no addon.
+
+To regenerate the sidecar from the repository root, run `hardware/kicad_create_board.py`, then `hardware/end_only/create_schematic.py hardware` with KiCad's Python. The second command links the schematic and board references.
+
+**Board:** W5500 Lite / USR-ES1 style, 2×6 pin-compatible module
+**PHY/MAC:** Microchip LAN8651B, 32-VQFN
+**Scope:** hardware only; firmware/ESPHome integration is deferred.
+
+**CAD status (2026-11-26):** Both variants have editable KiCad files and prototype fabrication exports. The power addon variant has a clean ERC, DRC, and schematic comparison. First article validation remains pending.
+
+## Mechanical interface
+
+The replacement uses two 1×6 male headers to match the W5500 Lite host socket. The matching USR-ES1 drawing gives a 23 × 25 mm PCB outline, 2.54 mm pin pitch, and 20.32 mm row spacing. Prototype A preserves the header coordinates and adds a 10 mm extension at the T1S connector end. The 23 mm wide power addon joins the main module through a narrow breakaway neck with only the two T1S bus rails crossing it. Verify the fit and breakaway on a first article.
+
+View from the component side, with the T1S connector at the bottom:
+
+- **Left header J1, top to bottom:** GND, GND, MOSI, SCLK, CS, INT.
+- **Right header J2, top to bottom:** GND, 3V3, 3V3, NC, RESET, MISO.
+
+| Host pad | LAN8651B net | Direction from ESP32 | Notes |
+|---|---|---|---|
+| J1.1, J1.2, J2.1 | GND | — | All connected to ground plane |
+| J1.3 | SDI | ESP32 → module | MOSI |
+| J1.4 | SCLK | ESP32 → module | SPI clock |
+| J1.5 | CS_N | ESP32 → module | Active low; 10 kΩ pull-up |
+| J1.6 | IRQ_N | Module → ESP32 | Active low; pull-up optional |
+| J2.2, J2.3 | +3V3 | ESP32 → module | Both pads connected to 3.3 V |
+| J2.4 | NC | — | No connect |
+| J2.5 | RESET_N | ESP32 → module | Active low; 10 kΩ pull-up |
+| J2.6 | SDO | Module → ESP32 | MISO |
+
+## Electrical design
+
+### U1: LAN8651B MAC-PHY
+
+Use the Microchip **LAN8651B** no-sleep reference schematic as the MAC-PHY baseline. LAN8651 is selected over LAN8650 because it integrates the regulator, so the module needs no external 1.8 V rail. It still uses the existing 3.3 V host supply. Pin mapping follows the LAN8651B data sheet: pin 4 TEST is tied to 3V3, pins 6 and 15 are DNC and remain floating, pin 16 DIOB0 is tied to GND because it is unused, and pin 21 is CCOMP with 4.7 µF to GND.
+
+Host and support nets:
+
+- `SDI`, `SDO`, `SCLK`, `CS_N`, `IRQ_N`, `RESET_N` map directly to the corresponding header pads above.
+- `TEST` strap, `WAKE_IN`, `INH`, `WAKE_OUT`, and unused `DIO*` pins follow Microchip's LAN8651 no-sleep guidance. TEST is tied to VDDP/3V3, WAKE_IN is held low, INH and WAKE_OUT are left unconnected, unused DIO pins 14, 16, 18, 19, 20, 22, and 23 are tied directly to GND, and DNC pins 6 and 15 remain floating.
+- VSS pins 2, 3, 5, and the exposed pad connect to GND. WAKE_IN pin 32 is also held at GND for no-sleep operation. Pins 6 and 15 are DNC and must remain unconnected.
+- The current placement includes four exposed-pad ground vias and an inner-1 ground plane. Confirm the via tenting/paste strategy with the fabricator before assembly; these vias sit inside the exposed-pad solder area.
+
+### Clock, bias, and power
+
+- 25 MHz crystal at XTI/XTO. The end-only prototype uses Abracon ABM8G-25.000MHZ-D4Y-T (10 pF CL, 60 Ω ESR, -40 to +85°C) with 15 pF C0G load capacitors as a first-build candidate. Microchip gives `CL = Cx/2 + Cstray`, with Cstray usually 2–5 pF; at 15 pF this estimates CL = 9.5–12.5 pF. Confirm oscillator startup margin and loaded frequency on assembled boards before freezing the clock BOM.
+- 12.4 kΩ, 1% RBIAS resistor to ground.
+- CCOMP: 4.7 µF to ground, LAN8651 only.
+- VDDP pins 7 and 17 each need local 0.1 µF and 0.01 µF capacitors; prioritize the 0.01 µF closest to its pin and give each capacitor dedicated power and ground vias. The current placement does not yet provide two local pairs. Add 10 µF bulk on the 3V3 rail. With sleep/wake unused, tie VDDAU (pin 25) to the same VDDA rail (pin 29); decouple each power pin as directed by Microchip. If a ferrite bead is fitted for VDDA, put its 10 µF bulk capacitor on the device side. CCOMP is 4.7 µF to GND.
+- The host supplies the LAN8651 interface from 3V3/GND. The T1S pair also carries nominal 24 V DC, and optional J4 passes that same pair to a separate terminal; it does not power the interface. C10/C11 block bus DC from the PHY. C12 blocks DC through the selectable termination resistor. No shunt decoupling capacitors are placed across the bus or from either bus conductor to local GND.
+- Optional sidecar J5 (`T1S THROUGH`, edge facing the main module) and J4 (`T1S IN`, far end) connect in parallel with main-board connector J3. Pin 1 is `T1S_P` and pin 2 is `T1S_N` on both bus terminals. J6 (`24V OUT`) is on the side of the add-on, pin 1 positive and pin 2 return. Two 100 µH inductors take power from the bus pair into a CDBHM160L-HF Schottky bridge; R6 (4.7 Ω, 1 W) and C13/C14 (1 µF and 10 µF, 50 V) provide a filtered, unregulated output. With the suggested 250 mA maximum load, R6 dissipates about 0.29 W; the output is not regulated or isolated and will sag below the nominal ~23 V light-load value under load (roughly 21–22 V before wiring losses). There is no current limiting or reverse-polarity protection on J6.
+- J8 is a 3-pin socket for a pin-compatible buck-converter module: pin 1=VIN, pin 2=GND, pin 3=VOUT. VIN is fed from the filtered, post-R6 `PWR_OUT_P` node shared with J6's unregulated output; J7 is the separate regulated output terminal (1=VOUT, 2=GND). C13 (1 uF) and C14 (10 uF) provide bulk filtering at that node. Confirm that the selected module accepts the actual input range, provides the desired output voltage/current, and has its required local input/output capacitance. R6 is a series current/inrush-limiting resistor, not a guaranteed soft-start circuit. The generic socket has no reverse-polarity or overvoltage protection. Snap off the add-on when these ports are not needed.
+
+### 10BASE-T1S bus interface
+
+At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling capacitors. The 100 V rating gives margin for the 24 V differential DC bus while maintaining the required AC data path. Route the differential pair as short, length-matched, impedance-controlled traces to a centered two-pin field connector. Use a 2-pin pluggable terminal block footprint for the first layout; the final connector part depends on enclosure access and cable termination.
+
+Use the current Microchip AN1718 BIN as the starting point for line-side layout and protection. The 3-pin jumper selects a **single 100 Ω differential end resistor** through C12, a 100 nF, 100 V DC-blocking capacitor. Shunt 1–2 = termination ON; 2–3 = OFF/park. This prevents the termination from drawing steady current from a 24 V differential bus. The single-resistor arrangement is a simplified variant of AN1718's Minimal BIN (two 49.9 Ω legs to ground with series capacitors); it does not reproduce AN1718's common-mode loading. Leave the jumper OFF except at a segment endpoint. If matching Microchip's Minimal/Optimized BIN is required, replace this circuit with the two-leg termination from AN1718 before release.
+
+The connector ESD suppressors D1/D2 are rated for 50 V DC, above the stated 24 V bus voltage. Keep the maximum steady bus voltage, including supply tolerance, below that rating. The bus and output terminals are not surge-protected power inputs; validate the injector, cable, transients, and ESD protection for the actual installation. The interface itself remains powered from the host header. The discrete inductor extraction branch is application-specific and needs bench validation for data integrity, heating, and output voltage before use.
+
+Reserve footprints for the remaining Microchip AN1718 bus interface network:
+
+- Low-capacitance ESD protection adjacent to the connector.
+- Optional common-mode choke footprint, with 0 Ω bypass footprints so it can be omitted during EMC tuning.
+- Optional 10 kΩ common-mode damping resistors.
+- **Bus-end termination selector:** C12 (100 nF, 100 V) is in series with R_TERM (100 Ω, 1%) from `TERM_SW` to `T1S_N`. JP_TERM pins are 1=`T1S_P`, 2=`TERM_SW`, 3=NC/park. Shunt **1–2 = termination ON**; **2–3 = OFF/park**. Keep OFF by default; use termination only at the two physical ends of the segment.
+
+Per Microchip's layout guide, place the ESD parts at the connector, keep the PHY-to-connector pair short and matched, and minimize ground copper under the common-mode choke. Termination and protection parts should be selected against the cable, surge, ESD, and EMC requirements of the final installation.
+
+## Initial placement concept
+
+- Put the two header rows at the existing W5500 Lite locations.
+- Place U1 near the lower center of the board, near the T1S connector.
+- Keep the crystal, RBIAS, and supply bypass components next to their U1 pins.
+- Arrange the coupling caps, optional CMC/bypass, ESD, and termination between U1 and the T1S connector in the order shown by the Microchip BIN reference.
+- Put SPI pull-ups and test pads in the remaining space. Keep host SPI traces away from the bus pair where possible.
+
+A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement concept, not routed CAD.
+
+## Parts list for schematic capture
+
+| Ref | Part/value | Footprint intent | Population |
+|---|---|---|---|
+| U1 | LAN8651B, 32-VQFN | 32-VQFN, exposed pad | Fit |
+| Y1 | Abracon ABM8G-25.000MHZ-D4Y-T, 25 MHz, 10 pF CL | 3225 4-SMD | Fit; prototype candidate |
+| R4 / R_BIAS | Yageo RC0603FR-0712K4L, 12.4 kΩ, 1% | 0603 | Fit |
+| R1, R2, R3 | Yageo RC0603FR-0710KL, 10 kΩ, 1% | 0603 | CS_N, RESET_N, IRQ_N pull-ups |
+| R_IRQ | 10 kΩ | 0603 | Optional |
+| C_COMP | 4.7 µF | 0805, per datasheet voltage and derating | Fit |
+| C1, C2 | Murata GRM1555C1H150JA01, 15 pF C0G, 50 V, 0402 | 0402 | Fit; prototype candidate, confirm loaded frequency |
+| C_PWR | Reference-schematic 10 µF/0.1 µF/0.01 µF network | 0402–0805 | Fit as shown in LAN8651 reference |
+| FB1 | Ferrite bead, optional | 0603 | DNP initially unless needed by reference/layout |
+| C10, C11 | Murata GRM21BR72A104KAC4, 100 nF, 100 V, X7R | 0805 | Fit; PHY AC coupling |
+| C12 | Murata GRM188R72A104MA35D, 100 nF, 100 V, X7R | 0603 | Fit; series DC block for R_TERM |
+| D1, D2 | Panasonic EZAEG3W11AV, 50 V rated ESD suppressor | 0603 | Fit; verify bus transients stay within rating |
+| L_CMC | Common-mode choke | 4-pad SMD | Optional / tune |
+| R_CM1, R_CM2 | 10 kΩ | 1206 | Optional / tune |
+| R5 / R_TERM | Yageo RC1206FR-07100RL, 100 Ω, 1%, 0.25 W | 1206 | End nodes only; AC-coupled through C12 |
+| JTERM / JP_TERM | 1×3 pin header, 2.54 mm, plus shunt | Through-hole | Pin 1 T1S_P, pin 2 TERM_SW, pin 3 NC/park; C12 + R5 are in series to T1S_N; default shunt 2–3 (OFF) |
+| J3 | Phoenix Contact 1984617, PT 1,5/2-3,5-H, 2-position 3.5 mm pitch | Through-hole | Fit; confirm enclosure |
+| J4 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S IN on snap-off tab |
+| J5 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S THROUGH on snap-off tab |
+| J6 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional 24 V DC output on snap-off tab |
+| J7 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional regulated VOUT/GND on snap-off tab |
+| J8 | 3-pin female socket for buck module | 2.54 mm lead pitch, through-hole | 1=VIN, 2=GND, 3=VOUT; confirm module pinout and voltage range |
+| L2, L3 | TDK CLF6045NIT-101M-D, 100 µH | 6.3 × 6.0 mm shielded SMD | Optional power extraction; confirm sourcing and thermal behavior |
+| D3 | Comchip CDBHM160L-HF Schottky bridge | MBS, 60 V, 1 A | Optional power extraction |
+| R6 | 4.7 Ω, 1 W | 2010 / 5025 metric | Series output resistor; dissipates about 0.29 W at 250 mA |
+| C13, C14 | 1 µF + 10 µF, 50 V | 1206 + 1210 | Output filter capacitors |
+| J1, J2 | 1×6 male headers | 2.54 mm pitch | Fit, host-compatible |
+| TP* | Signal test pads | Small round pads | Fit |
+
+## Open hardware checks before fabrication
+
+1. Confirm the preserved 20.32 mm row spacing, 2.54 mm pitch, pad-1 orientation, and insertion depth against the controller socket. Check J3–J8 and enclosure clearance. If the extra ports are not needed, snap off the perforated tab along its neck.
+2. Choose the T1S terminal part from the available panel opening and wire gauge; verify it does not interfere with the ESP32 board or enclosure.
+3. Decide which modules will be the physical ends of each T1S segment; only those receive edge termination.
+4. This prototype is intended to tolerate a nominal 24 V differential bus and is not powered from it. Microchip notes there is no standardized PoDL solution for 10BASE-T1S multidrop mixing segments; treat the bus power scheme as application-specific. Verify the source's maximum DC voltage, current limit, cable, node count, segment length, and ESD/surge environment before freezing protection parts. Current stack intent is signal/top pour, inner-1 GND, inner-2 3V3, bottom signals; review impedance and return paths before release.
+5. The schematic and PCB pass KiCad's electrical, layout, connectivity, and schematic parity checks. Review connector and regulator module clearance in the actual enclosure. Validate data integrity, temperature, and loaded output on the first assembly.
+
+## References
+
+- Microchip LAN8650/1 datasheet and reference schematics: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/DataSheets/LAN8650-1-Data-Sheet-60001734.pdf
+- Microchip AN1718, LAN86xx BIN reference design: https://www.microchip.com/en-us/application-notes/an1718
+- Microchip AN1848, PoDL in 10BASE-T1S systems: https://onlinedocs.microchip.com/oxy/GUID-EE625E6A-B59C-4CC5-A378-0E964C859B33-en-US-7/GUID-048C1919-D515-4927-8F56-3522793B0CE3.html
+- TDK CLF6045NI 100 µH inductor datasheet: https://www.tdk-electronics.tdk.com/inf/30/ds/CLF6045NI-D.pdf
+- Comchip CDBHM Schottky bridge datasheet: https://www.comchiptech.com/admin/files/product/CDBHM120L-HF%20Thru.%20CDBHM1100L-HF%20RevD.pdf
+- Murata 100 nF 100 V X7R capacitor references: https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM188R72A104MA35-01A.pdf and https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/dynamic-model/component-list-d-mlcc-2506.ashx?cvid=20250805040419000000&la=en-us
+- Panasonic EZA-EG3W11AV ESD suppressor, 50 V rating: https://na.industrial.panasonic.com/products/circuit-protection/non-linear-resistors/lineup/esd-suppressor/series/70466
+- Microchip LAN8650/1 data sheet, Section 8.7 reference schematics: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/DataSheets/LAN8650-1-Data-Sheet-60001734.pdf
+- Microchip LAN8650/1 hardware design checklist: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/UserGuides/LAN8650-1-Hardware-Design-Checklist-UG-60001746.pdf
+- USR-ES1/W5500 Lite dimensions: https://www.pusr.com/download/datasheet/USR-ES1_datasheet.pdf
+- Abracon ABM8G-25.000MHZ-D4Y-T crystal specifications: https://abracon.com/parametric/crystals/ABM8G-25.000MHZ-D4Y-T
+- Murata 15 pF C0G capacitor part list: https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/static-model/component-list-s-mlcc-2608.ashx?cvid=20261106010000000000&la=en-us
+- User-supplied W5500 Lite module photos: `../.codex-attachments/2becb692-ac47-4412-8360-02d386a85e01/`

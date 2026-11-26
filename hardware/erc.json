@@ -1,0 +1,14 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-26T15:18:32+0100",
+    "kicad_version": "9.0.1",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/c7ff8e2b-ffbe-4b50-86f3-dc29e46c08ad",
+            "violations": []
+        }
+    ],
+    "source": "T1S_W5500_Lite.kicad_sch"
+}

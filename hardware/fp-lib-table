@@ -1,0 +1,7 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Filter")(type "KiCad")(uri "${KIPRJMOD}/footprints/Filter.pretty")(options "")(descr "Project local footprints for the T1S adapter"))
+  (lib (name "Breakaway")(type "KiCad")(uri "${KIPRJMOD}/footprints/Breakaway.pretty")(options "")(descr "Breakaway perforations"))
+  (lib (name "PowerSplit")(type "KiCad")(uri "${KIPRJMOD}/footprints/PowerSplit.pretty")(options "")(descr "Power addon footprints"))
+  (lib (name "ModuleParts")(type "KiCad")(uri "${KIPRJMOD}/footprints/ModuleParts.pretty")(options "")(descr "Module footprints adapted for the board outline and PHY package"))
+)

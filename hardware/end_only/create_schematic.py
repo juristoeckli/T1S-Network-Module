@@ -1,0 +1,428 @@
+"""Build a native KiCad schematic from either module's PCB pad/net assignments.
+
+The board is generated directly with pcbnew, so this keeps the schematic's
+references, footprints, values, and pin-to-net connections synchronized with
+that source. Device pin metadata for the LAN8651B follows the Microchip table.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import uuid
+
+import pcbnew
+
+
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+BOARD_PATH = os.path.join(ROOT, "T1S_W5500_Lite.kicad_pcb")
+SCH_PATH = os.path.join(ROOT, "T1S_W5500_Lite.kicad_sch")
+LIB_PATH = os.path.join(ROOT, "T1S_Local.kicad_sym")
+TABLE_PATH = os.path.join(ROOT, "sym-lib-table")
+PROJECT = "T1S_W5500_Lite"
+ROOT_UUID = str(uuid.uuid4())
+
+
+def uid() -> str:
+    return str(uuid.uuid4())
+
+
+def q(value: str) -> str:
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+
+
+def font(size: float = 1.27) -> str:
+    return f"(effects (font (size {size} {size})))"
+
+
+def property_block(name: str, value: str, x: float, y: float, hidden: bool = False) -> str:
+    hide = " (hide yes)" if hidden else ""
+    return f'''(property {q(name)} {q(value)}
+  (at {x:.4f} {y:.4f} 0)
+  (effects (font (size 1.27 1.27)){hide})
+)'''
+
+
+def pin_block(number: str, name: str, x: float, y: float, angle: int,
+              electrical: str = "passive", length: float = 2.54,
+              hide_name: bool = False) -> str:
+    hidden = " (hide yes)" if hide_name else ""
+    return f'''(pin {electrical} line
+  (at {x:.4f} {y:.4f} {angle})
+  (length {length:.4f})
+  (name {q(name)} (effects (font (size 1.0 1.0)){hidden}))
+  (number {q(number)} (effects (font (size 1.0 1.0))))
+)'''
+
+
+def symbol_definition(lib_id: str, ref: str, value: str,
+                      graphic: str, pins: list[str], keywords: str = "") -> str:
+    short = lib_id.split(":", 1)[1]
+    description = value
+    keywords_line = f'\n(property "ki_keywords" {q(keywords)} (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))' if keywords else ""
+    return f'''(symbol {q(lib_id)}
+  (pin_names (offset 0.762))
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  {property_block("Reference", ref, 0, 0, True)}
+  {property_block("Value", value, 0, 0, True)}
+  {property_block("Footprint", "", 0, 0, True)}
+  {property_block("Datasheet", "~", 0, 0, True)}
+  {property_block("Description", description, 0, 0, True)}{keywords_line}
+  (symbol {q(short + "_1_1")}
+    {graphic}
+    {"".join(pins)}
+  )
+  (embedded_fonts no)
+)'''
+
+
+BOX = '''(rectangle (start -2.54 -2.54) (end 2.54 2.54)
+  (stroke (width 0) (type default)) (fill (type background)))'''
+
+
+def connector_symbol(lib_id: str, ref: str, value: str, count: int,
+                     names: tuple[str, ...] = ()) -> str:
+    spacing = 2.54
+    ys = [(i - (count - 1) / 2) * spacing for i in range(count)]
+    top, bottom = min(ys) - 1.27, max(ys) + 1.27
+    right = 4.0 if names else 1.27
+    graphic = f'''(rectangle (start -1.27 {top:.4f}) (end {right} {bottom:.4f})
+      (stroke (width 0) (type default)) (fill (type background)))'''
+    pins = [pin_block(str(i + 1), names[i] if names else str(i + 1), -3.81, y, 0)
+            for i, y in enumerate(ys)]
+    return symbol_definition(lib_id, ref, value, graphic, pins, "connector")
+
+
+def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
+    if style == "resistor":
+        graphic = '''(rectangle (start -1.27 -0.762) (end 1.27 0.762)
+          (stroke (width 0) (type default)) (fill (type background)))'''
+    elif style == "capacitor":
+        graphic = '''(polyline (pts (xy -0.635 -1.27) (xy -0.635 1.27))
+          (stroke (width 0.508) (type default)) (fill (type none)))
+        (polyline (pts (xy 0.635 -1.27) (xy 0.635 1.27))
+          (stroke (width 0.508) (type default)) (fill (type none)))'''
+    elif style == "diode":
+        graphic = '''(polyline (pts (xy -0.9 -1.27) (xy -0.9 1.27) (xy 0.9 0) (xy -0.9 -1.27))
+          (stroke (width 0) (type default)) (fill (type background)))
+        (polyline (pts (xy 1.27 -1.27) (xy 1.27 1.27))
+          (stroke (width 0.508) (type default)) (fill (type none)))'''
+    else:
+        graphic = BOX
+    pins = [pin_block("1", "1", -3.81, 0, 0), pin_block("2", "2", 3.81, 0, 180)]
+    return symbol_definition(lib_id, ref, value, graphic, pins, style)
+
+
+def crystal_symbol(lib_id: str) -> str:
+    graphic = '''(rectangle (start -1.524 -3.81) (end 1.524 3.81)
+      (stroke (width 0) (type default)) (fill (type background)))'''
+    pins = [
+        pin_block("1", "XTI", -5.08, -2.54, 0),
+        pin_block("2", "NC", -5.08, 2.54, 0),
+        pin_block("3", "XTO", 5.08, 2.54, 180),
+        pin_block("4", "NC", 5.08, -2.54, 180),
+    ]
+    return symbol_definition(lib_id, "Y", "Crystal", graphic, pins, "crystal")
+
+
+def cmc_symbol(lib_id: str) -> str:
+    graphic = '''(rectangle (start -2.54 -3.81) (end 2.54 3.81)
+      (stroke (width 0) (type default)) (fill (type background)))'''
+    pins = [
+        pin_block("1", "IN+", -5.08, -2.54, 0),
+        pin_block("2", "IN-", -5.08, 2.54, 0),
+        pin_block("3", "OUT-", 5.08, 2.54, 180),
+        pin_block("4", "OUT+", 5.08, -2.54, 180),
+    ]
+    return symbol_definition(lib_id, "L", "Common-mode choke", graphic, pins, "choke")
+
+
+def lan8651_symbol(lib_id: str) -> str:
+    pin_names = {
+        1: "INH", 2: "VSS", 3: "VSS", 4: "TEST", 5: "VSS", 6: "DNC",
+        7: "VDDP", 8: "RESET_N", 9: "IRQ_N", 10: "SDO", 11: "CS_N",
+        12: "SCLK", 13: "SDI", 14: "DIOB1", 15: "DNC", 16: "DIOB0",
+        17: "VDDP", 18: "DIOA0", 19: "DIOA1", 20: "DIOA2", 21: "CCOMP",
+        22: "DIOA3", 23: "DIOA4", 24: "WAKE_OUT", 25: "VDDAU",
+        26: "RBIAS", 27: "XTI", 28: "XTO", 29: "VDDA", 30: "TRXP",
+        31: "TRXN", 32: "WAKE_IN", 33: "VSS_EP",
+    }
+    passive = {2, 3, 5, 14, 16, 18, 19, 20, 22, 23, 33}
+    power_in = {4, 7, 17, 25, 29}
+    outputs = {1, 9, 10, 24}
+    inputs = {8, 11, 12, 13, 27, 30, 31, 32, 26, 21}
+    graphic = '''(rectangle (start -15.24 -20.32) (end 15.24 20.32)
+      (stroke (width 0) (type default)) (fill (type background)))'''
+    pins = []
+    left_nums = list(range(1, 17))
+    right_nums = list(range(17, 33))
+    for i, num in enumerate(left_nums):
+        y = (i - 7.5) * 2.54
+        ptype = "power_in" if num in power_in else "output" if num in outputs else "input" if num in inputs else "passive"
+        pins.append(pin_block(str(num), pin_names[num], -17.78, y, 0, ptype, hide_name=False))
+    for i, num in enumerate(right_nums):
+        y = (i - 7.5) * 2.54
+        ptype = "power_in" if num in power_in else "output" if num in outputs else "input" if num in inputs else "passive"
+        pins.append(pin_block(str(num), pin_names[num], 17.78, y, 180, ptype, hide_name=False))
+    pins.append(pin_block("33", pin_names[33], 0, 22.86, 270, "passive"))
+    return symbol_definition(lib_id, "U", "LAN8651B1-E/LMX", graphic, pins, "10BASE-T1S MAC-PHY SPI")
+
+
+def pin_pos(anchor: tuple[float, float], local: tuple[float, float]) -> tuple[float, float]:
+    return (anchor[0] + local[0], anchor[1] - local[1])
+
+
+def label(name: str, x: float, y: float, angle: int) -> str:
+    justify = "right" if angle == 180 else "left"
+    return f'''(global_label {q(name)} (shape passive) (at {x:.4f} {y:.4f} {180 - angle})
+  (effects (font (size 1.0 1.0)) (justify {justify}))
+  (uuid {q(uid())})
+)'''
+
+
+def nc(x: float, y: float) -> str:
+    return f'''(no_connect (at {x:.4f} {y:.4f}) (uuid {q(uid())}))'''
+
+
+def symbol_uuid(ref: str) -> str:
+    return str(uuid.uuid5(uuid.UUID(ROOT_UUID), ref))
+
+
+def instance(lib_id: str, ref: str, value: str, footprint: str,
+             anchor: tuple[float, float], pin_numbers: list[str],
+             field_side: str = "above") -> str:
+    x, y = anchor
+    ref_y = y - 3.81 if field_side == "above" else y + 3.81
+    val_y = y - 1.27 if field_side == "above" else y + 6.35
+    props = [
+        property_block("Reference", ref, x, ref_y),
+        property_block("Value", value, x, val_y),
+        property_block("Footprint", footprint, x, y, True),
+        property_block("Datasheet", "~", x, y, True),
+        property_block("Description", "", x, y, True),
+    ]
+    pin_refs = "".join(f'(pin {q(n)} (uuid {q(uid())}))' for n in pin_numbers)
+    return f'''(symbol
+  (lib_id {q(lib_id)})
+  (at {x:.4f} {y:.4f} 0)
+  (unit 1)
+  (exclude_from_sim no)
+  (in_bom yes)
+  (on_board yes)
+  (dnp no)
+  (uuid {q(symbol_uuid(ref))})
+  {"".join(props)}
+  {pin_refs}
+  (instances (project {q(PROJECT)} (path {q("/" + ROOT_UUID)} (reference {q(ref)}) (unit 1))))
+)'''
+
+
+def text_item(text: str, x: float, y: float, size: float = 1.5) -> str:
+    return f'''(text {q(text)} (exclude_from_sim no)
+  (at {x:.4f} {y:.4f} 0)
+  (effects (font (size {size:.2f} {size:.2f})) (justify left bottom))
+  (uuid {q(uid())})
+)'''
+
+
+def power_flag_symbol(lib_id: str) -> str:
+    graphic = '(polyline (pts (xy 0 1.27) (xy 0 2.54) (xy -1.27 3.18) (xy 0 3.81) (xy 1.27 3.18) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none)))'
+    return symbol_definition(lib_id, "#FLG", "PWR_FLAG", graphic,
+                             [pin_block("1", "Power", 0, 0, 90, "power_out", 1.27, True)])
+
+
+def main() -> None:
+    board = pcbnew.LoadBoard(BOARD_PATH)
+    footprints = {fp.GetReference(): fp for fp in board.GetFootprints()
+                  if not fp.GetAttributes() & pcbnew.FP_BOARD_ONLY}
+    sidecar = "J8" in footprints
+    defs: list[str] = []
+    ids = {
+        "LAN8651": "T1S_Local:LAN8651B",
+        "R": "T1S_Local:Resistor",
+        "C": "T1S_Local:Capacitor",
+        "FB": "T1S_Local:Ferrite",
+        "D": "T1S_Local:ESD_Suppressor",
+        "Y": "T1S_Local:Crystal_4Pin",
+        "CMC": "T1S_Local:CommonModeChoke_4Pin",
+        "J6": "T1S_Local:Connector_01x06",
+        "J3": "T1S_Local:Connector_01x03",
+        "J2": "T1S_Local:Connector_01x02",
+    }
+    defs.extend([
+        lan8651_symbol(ids["LAN8651"]),
+        two_pin_symbol(ids["R"], "R", "Resistor", "resistor"),
+        two_pin_symbol(ids["C"], "C", "Capacitor", "capacitor"),
+        two_pin_symbol(ids["FB"], "FB", "Ferrite bead", "ferrite"),
+        two_pin_symbol(ids["D"], "D", "ESD suppressor", "diode"),
+        crystal_symbol(ids["Y"]),
+        cmc_symbol(ids["CMC"]),
+        connector_symbol(ids["J6"], "J", "1x06 connector", 6),
+        connector_symbol(ids["J3"], "J", "1x03 connector", 3),
+        connector_symbol(ids["J2"], "J", "1x02 connector", 2),
+        power_flag_symbol("T1S_Local:Power_Flag"),
+    ])
+    bridge_pins = {
+        "B": (-5.08, 2.54), "A": (-5.08, -2.54),
+        "P": (5.08, 2.54), "N": (5.08, -2.54),
+    }
+    if sidecar:
+        ids.update({"L": "T1S_Local:Power_Inductor", "BR": "T1S_Local:Schottky_Bridge",
+                    "BUCK": "T1S_Local:Buck_Socket"})
+        defs.extend([
+            two_pin_symbol(ids["L"], "L", "Power inductor", "inductor"),
+            symbol_definition(ids["BR"], "D", "Schottky bridge",
+                '(rectangle (start -2.54 -3.81) (end 2.54 3.81) (stroke (width 0) (type default)) (fill (type background)))',
+                [pin_block(pin, {"A": "~", "B": "~", "P": "+", "N": "-"}[pin],
+                           x, y, 0 if x < 0 else 180)
+                 for pin, (x, y) in bridge_pins.items()]),
+            connector_symbol(ids["BUCK"], "J", "Buck socket", 3, ("VIN", "GND", "VOUT")),
+        ])
+
+    placed: list[str] = []
+    labels: list[str] = []
+    ncs: list[str] = []
+    # Page coordinates and symbol kinds. All pins are placed as passive
+    # schematic terminals; U1 retains its electrical pin types for ERC.
+    anchors = {
+        "J1": (28.0, 58.0), "J2": (28.0, 104.0), "JTERM": (215.0, 173.0), "J3": (290.0, 57.0),
+        "U1": (150.0, 108.0), "Y1": (194.0, 42.0), "L1": (248.0, 132.0),
+        "R1": (78.0, 34.0), "R2": (103.0, 34.0), "R3": (128.0, 34.0), "R4": (77.0, 211.0), "R5": (265.0, 178.0),
+        "C1": (78.0, 77.0), "C2": (105.0, 77.0), "C3": (135.0, 177.0), "C4": (120.0, 224.0), "C5": (148.0, 224.0),
+        "C6": (176.0, 224.0), "C7": (204.0, 224.0), "C8": (232.0, 224.0), "C9": (260.0, 224.0),
+        "C10": (215.0, 77.0), "C11": (215.0, 99.0), "C12": (239.0, 178.0), "FB1": (237.0, 211.0),
+        "D1": (288.0, 99.0), "D2": (288.0, 122.0),
+        **{f"C{i}": (77.0 + 31 * (i - 13), 248.0) for i in range(13, 21)},
+    }
+    if sidecar:
+        anchors.update({
+            "J9": anchors["JTERM"],
+            "J4": (339, 54), "J5": (385, 54),
+            "L2": (348, 81), "L3": (348, 104), "D3": (350, 129),
+            "R6": (350, 154), "C13": (350, 177), "C14": (350, 199),
+            "J6": (387, 154), "J8": (348, 232), "J7": (390, 232),
+        })
+
+    anchors = {ref: tuple(round(v / 1.27) * 1.27 for v in point)
+               for ref, point in anchors.items()}
+    for ref, fp in sorted(footprints.items()):
+        value = fp.GetValue()
+        pin_map: dict[str, str] = {}
+        for pad in fp.Pads():
+            pin_map[pad.GetNumber()] = pad.GetNetname() or ""
+        if ref == "U1": kind, lib_id, pin_numbers = "LAN8651", ids["LAN8651"], [str(i) for i in range(1, 34)]
+        elif ref in ("J1", "J2"): kind, lib_id, pin_numbers = "J6", ids["J6"], [str(i) for i in range(1, 7)]
+        elif ref in ("JTERM", "J9"): kind, lib_id, pin_numbers = "J3", ids["J3"], ["1", "2", "3"]
+        elif ref in ("J3", "J4", "J5", "J6", "J7"): kind, lib_id, pin_numbers = "J2", ids["J2"], ["1", "2"]
+        elif ref == "J8": kind, lib_id, pin_numbers = "J3", ids["BUCK"], ["1", "2", "3"]
+        elif ref == "Y1": kind, lib_id, pin_numbers = "Y", ids["Y"], ["1", "2", "3", "4"]
+        elif ref == "L1": kind, lib_id, pin_numbers = "CMC", ids["CMC"], ["1", "2", "3", "4"]
+        elif ref in ("L2", "L3"): kind, lib_id, pin_numbers = "L", ids["L"], ["1", "2"]
+        elif ref == "D3": kind, lib_id, pin_numbers = "BR", ids["BR"], list(bridge_pins)
+        elif ref.startswith("R"): kind, lib_id, pin_numbers = "R", ids["R"], ["1", "2"]
+        elif ref.startswith("C"): kind, lib_id, pin_numbers = "C", ids["C"], ["1", "2"]
+        elif ref.startswith("D"): kind, lib_id, pin_numbers = "D", ids["D"], ["1", "2"]
+        elif ref == "FB1": kind, lib_id, pin_numbers = "FB", ids["FB"], ["1", "2"]
+        else: raise ValueError(f"No schematic symbol mapping for {ref}")
+        footprint_id = fp.GetFPIDAsString()
+        placed.append(instance(lib_id, ref, value, footprint_id, anchors[ref], pin_numbers))
+
+        # Net name labels land directly on symbol pin endpoints. Component
+        # orientations are all zero in the schematic, independent of PCB rotation.
+        if kind == "LAN8651":
+            pin_locals = {str(n): (-17.78, (n - 1 - 7.5) * 2.54) for n in range(1, 17)}
+            pin_locals.update({str(n): (17.78, (n - 17 - 7.5) * 2.54) for n in range(17, 33)})
+            pin_locals["33"] = (0, 22.86)
+            left_nums = set(str(n) for n in range(1, 17))
+        elif kind in ("J6", "J3", "J2"):
+            count = int(kind[1:]) if kind != "J6" else 6
+            pin_locals = {str(n): (-3.81, (n - 1 - (count - 1) / 2) * 2.54) for n in range(1, count + 1)}
+            left_nums = set(pin_locals)
+        elif kind == "Y":
+            pin_locals = {"1": (-5.08, -2.54), "2": (-5.08, 2.54), "3": (5.08, 2.54), "4": (5.08, -2.54)}
+            left_nums = {"1", "2"}
+        elif kind == "CMC":
+            pin_locals = {"1": (-5.08, -2.54), "2": (-5.08, 2.54), "3": (5.08, 2.54), "4": (5.08, -2.54)}
+            left_nums = {"1", "2"}
+        elif kind == "BR":
+            pin_locals = bridge_pins
+            left_nums = {"A", "B"}
+        else:
+            pin_locals = {"1": (-3.81, 0), "2": (3.81, 0)}
+            left_nums = {"1"}
+
+        for number in pin_numbers:
+            net = pin_map.get(number, "")
+            x, y = pin_pos(anchors[ref], pin_locals[number])
+            if net and not net.startswith("unconnected-("):
+                labels.append(label(net, x, y, 180 if number in left_nums else 0))
+            else:
+                ncs.append(nc(x, y))
+
+    for i, (net, x) in enumerate([("3V3", 76.2), ("VDDA", 101.6)], 1):
+        y = 191.77
+        flag = instance("T1S_Local:Power_Flag", f"#FLG0{i}", "PWR_FLAG", "", (x, y), ["1"])
+        placed.append(flag.replace("(in_bom yes)", "(in_bom no)").replace("(on_board yes)", "(on_board no)"))
+        labels.append(label(net, x, y, 0))
+
+    sheet_note = "Breakaway power extraction with optional buck socket" if sidecar else "No 24 V bus power injection circuit on this module"
+    sidecar_heading = text_item("Breakaway power addon", 321, 28, 1.7) if sidecar else ""
+    root = f'''(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (generator_version "9.0")
+  (uuid {q(ROOT_UUID)})
+  (paper "A3")
+  (title_block (title "W5500-Lite compatible 10BASE-T1S interface")
+    (date "2026-11-26") (rev "prototype")
+    (comment 1 "Pin-compatible 2x6 host interface; LAN8651B MAC-PHY")
+    (comment 2 {q(sheet_note)}))
+  (lib_symbols {"".join(defs)})
+  {text_item("Host interface", 20, 28, 1.6)}
+  {text_item("25 MHz clock and host controls", 75, 27, 1.6)}
+  {text_item("LAN8651B no-sleep MAC-PHY", 138, 61, 1.8)}
+  {text_item("T1S coupling, protection, and end termination", 205, 27, 1.6)}
+  {text_item("Supply bypass and bias network", 90, 196, 1.6)}
+  {sidecar_heading}
+  {"".join(placed)}
+  {"".join(labels)}
+  {"".join(ncs)}
+  (sheet_instances (path "/" (page "1")))
+)'''
+
+    with open(SCH_PATH, "w", encoding="utf-8") as handle:
+        handle.write(root)
+    with open(LIB_PATH, "w", encoding="utf-8") as handle:
+        handle.write('(kicad_symbol_lib (version 20231120) (generator "kicad_symbol_editor") ' +
+                     "".join(defs).replace('(symbol "T1S_Local:', '(symbol "') + ")")
+    with open(TABLE_PATH, "w", encoding="utf-8") as handle:
+        handle.write('''(sym_lib_table (version 7)
+  (lib (name "T1S_Local") (type "KiCad")
+    (uri "${KIPRJMOD}/T1S_Local.kicad_sym") (options "") (descr "Local MAC-PHY interface symbols"))
+)\n''')
+    if sidecar:
+        nc_names = {
+            ("U1", "1"): "INH", ("U1", "6"): "DNC", ("U1", "15"): "DNC",
+            ("U1", "24"): "WAKE_OUT", ("Y1", "2"): "NC", ("Y1", "4"): "NC",
+        }
+        for ref, fp in footprints.items():
+            path = pcbnew.KIID_PATH()
+            path.push_back(pcbnew.KIID(ROOT_UUID))
+            path.push_back(pcbnew.KIID(symbol_uuid(ref)))
+            fp.SetPath(path)
+            for pad in fp.Pads():
+                pin = pad.GetNumber()
+                if pin and not pad.GetNetname():
+                    name = nc_names.get((ref, pin), "")
+                    stem = f"{ref}-{name}-" if name else f"{ref}-"
+                    net = pcbnew.NETINFO_ITEM(board, f"unconnected-({stem}Pad{pin})")
+                    board.Add(net)
+                    pad.SetNet(net)
+        pcbnew.SaveBoard(BOARD_PATH, board)
+    print(f"Wrote {SCH_PATH} with {len(placed)} symbol instances, {len(labels)} net labels, {len(ncs)} no-connects")
+
+
+if __name__ == "__main__":
+    main()
