@@ -25,6 +25,7 @@ __pycache__/
 !/hardware/kicad/board_3d_populated.png
 !/hardware/kicad/board_3d_top.png
 !/hardware/kicad/board_3d_bottom.png
+!/hardware/kicad/T1S_W5500_Lite.svg
 
 # OS metadata
 Thumbs.db

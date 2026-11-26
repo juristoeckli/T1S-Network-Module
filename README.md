@@ -6,7 +6,7 @@ A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an
 
 | Variant | Size | Files |
 | --- | --- | --- |
-| Breakaway power addon | 23 × 80.5 mm | [KiCad project](hardware/T1S_W5500_Lite.kicad_pro) · [Schematic](hardware/T1S_W5500_Lite.kicad_sch) · [Gerber and drill ZIP](hardware/T1S_W5500_Lite_bare_PCB.zip) · [BOM](hardware/bom.csv) |
+| Breakaway power addon | 23 × 71 mm joined | [KiCad project](hardware/T1S_W5500_Lite.kicad_pro) · [Schematic](hardware/T1S_W5500_Lite.kicad_sch) · [Gerber and drill ZIP](hardware/T1S_W5500_Lite_bare_PCB.zip) · [BOM](hardware/bom.csv) |
 | Prototype A without power extraction | 23 × 35 mm | [KiCad and fabrication files](hardware/end_only/prototype/README.md) |
 
 | Original W5500 Lite module | T1S Network Module with breakaway addon |
@@ -22,7 +22,7 @@ Populated view with representative component models. The optional buck module so
 
 | Top view | Bottom view |
 | --- | --- |
-| <img src="hardware/kicad/board_3d_top.png" alt="Top view with the outward-facing screw terminals and five bench headers" width="190"> | <img src="hardware/kicad/board_3d_bottom.png" alt="Bottom view showing the two downward-facing ESP host headers" width="190"> |
+| <img src="hardware/kicad/board_3d_top.png" alt="Top view with labeled screw terminals, four bench headers, and the DC selector" width="190"> | <img src="hardware/kicad/board_3d_bottom.png" alt="Bottom view showing the two ESP host headers and their pin labels" width="190"> |
 
 <details>
 <summary>Bare PCB view</summary>
@@ -33,17 +33,47 @@ Populated view with representative component models. The optional buck module so
 
 ## Power addon
 
+The addon body is **23 × 33 mm** beside the **23 × 35 mm** main board. The perforated neck adds 3 mm to the joined outline.
+
 | Screw terminal | Wire entry | 2.54 mm bench header | Pins 1 / 2 |
 | --- | --- | --- | --- |
 | J3 · Main board T1S bus | Main board end | J10 | T1S_P / T1S_N |
 | J4 · T1S IN | Addon far end | J11 | T1S_P / T1S_N |
-| J5 · T1S THROUGH | Addon right edge, near the neck | J12 | T1S_P / T1S_N |
-| J6 · Filtered DC out | Addon left edge | J13 | Filtered DC positive / return |
-| J7 · Regulated DC out | Addon right edge | J14 | Buck VOUT / return |
+| J5 · T1S THROUGH | Main-facing edge, opposite J3 | J12 | T1S_P / T1S_N |
+| J6 · DC OUT | Addon left edge | J13 | Selected DC positive / return |
 
 J3, J4, and J5 share the same T1S pair. Use J3 as the end connector when the addon is removed. Only the two T1S traces cross the breakaway neck. The bench headers are wired in parallel with their terminals and carry any DC present on those pins.
 
-J8 is the 2.54 mm buck module socket. Pin 1 is VIN, pin 2 is GND, and pin 3 is VOUT. The extraction branch has a **250 mA shared design target** across the J6 load and J8 input. J6 voltage varies with source voltage and load.
+J8 is the 2.54 mm buck module socket. Pin 1 is VIN, pin 2 is GND, and pin 3 is VOUT. J15 selects the source for J6 and J13. Move the single shunt with power disconnected.
+
+| J15 shunt | J6 and J13 output |
+| --- | --- |
+| 1–2 | Filtered bus DC. Nominal 24 V input, with voltage drop through the extraction circuit. |
+| 2–3 | Buck-regulated output. Fit a compatible module in J8. |
+| Removed | DC positive disconnected. The return remains connected. |
+
+The extraction circuit targets **250 mA** from the bus. The current available at the regulated output depends on the buck module and its output voltage.
+
+## Visual schematics
+
+```mermaid
+flowchart LR
+    J4["J4 T1S IN"] --- BUS["T1S pair"]
+    BUS --- J3["J3 Main PCB"]
+    BUS --- J5["J5 T1S THROUGH"]
+    BUS --> FILTER["L2/L3 and D3<br/>R6 + C13/C14 filter"]
+    FILTER -->|Filtered DC| J15["J15 shunt selector"]
+    FILTER -->|VIN| BUCK["J8 buck socket"]
+    BUCK -->|VOUT| J15
+    J15 -->|Selected DC| J6["J6 terminal + J13 bench header"]
+```
+
+<details>
+<summary>Full KiCad schematic</summary>
+
+[![Full circuit schematic for the T1S module and power addon](hardware/kicad/T1S_W5500_Lite.svg)](hardware/kicad/T1S_W5500_Lite.svg)
+
+</details>
 
 ## Prototype status and next steps
 

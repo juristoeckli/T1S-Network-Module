@@ -2,20 +2,20 @@
 
 ## Power addon prototype files
 
-The 23 × 80.5 mm board uses four copper layers. The addon body extends 42.5 mm from the shoulder, down from 55 mm. The bare PCB ZIP includes the routed outline and the five 0.6 mm nonplated perforations. Confirm the snap-off geometry with the board shop.
+The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body is shorter than the 23 × 35 mm main PCB. The 3 mm neck has five 0.6 mm nonplated perforations. The addon is 34.5 mm long measured from the snap line. Confirm the snap-off geometry with the board shop.
 
-- [Editable KiCad project](T1S_W5500_Lite.kicad_pro) and [schematic](T1S_W5500_Lite.kicad_sch)
+- [Editable KiCad project](T1S_W5500_Lite.kicad_pro) · [schematic](T1S_W5500_Lite.kicad_sch) · [visual schematic](kicad/T1S_W5500_Lite.svg)
 - [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
-J9 is the termination selector called JTERM in the design notes. The buck converter plugs into J8 and its chosen output voltage appears at J7. J6 supplies the filtered, unregulated rail. The 250 mA target refers to the shared extraction branch current, which includes the J6 load and the buck module's input current. Check output voltage, temperature, and T1S communication on a first article. The LAN8651 bypass layout uses the shared capacitor banks described below. The separate [Prototype A](end_only/prototype/README.md) uses dedicated local bypass pairs and has no addon.
+J9 is the termination selector called JTERM in the design notes. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the filtered bus rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article. The LAN8651 bypass layout uses the shared capacitor banks described below. The separate [Prototype A](end_only/prototype/README.md) uses dedicated local bypass pairs and has no addon.
 
 ### Through-hole assembly
 
 - Install J1 and J2 on the bottom with the long pins facing the ESP socket. Pin spacing, hole positions, and pin assignments match the preceding layout.
-- Install J3–J7, J8, J9, and the optional 2.54 mm bench headers J10–J14 on the top. The SMD placement file lists R6 and the existing small bypass components on the bottom.
-- Each bench header is behind or just inward of its terminal. J10 parallels J3, J11 parallels J4, J12 parallels J5, J13 parallels J6, and J14 parallels J7. Both pins match their terminal's numbering. The headers carry the same voltage as the terminals.
-- J3 faces the end of the main board and is accessible as an end connector after separation. On the joined board, J4 faces the far end, J6 faces left, and J5 and J7 face right.
+- Install J3–J6, J8, J9, J15, and the optional 2.54 mm bench headers J10–J13 on the top. The SMD placement file lists R6 and the small bypass components on the bottom.
+- J10 parallels J3, J11 parallels J4, J12 parallels J5, and J13 parallels J6. Both pins match their terminal's numbering and carry the same voltage.
+- J5 faces J3 across the breakaway so a cable can link the two terminals after separation. On the joined board, J4 faces the far end and J6 faces left.
 
 To regenerate the sidecar from the repository root, run `hardware/kicad_create_board.py`, then `hardware/end_only/create_schematic.py hardware` with KiCad's Python. The second command links the schematic and board references.
 
@@ -66,8 +66,8 @@ Host and support nets:
 - CCOMP: 4.7 µF to ground, LAN8651 only.
 - VDDP pins 7 and 17 each need local 0.1 µF and 0.01 µF capacitors; prioritize the 0.01 µF closest to its pin and give each capacitor dedicated power and ground vias. The current placement does not yet provide two local pairs. Add 10 µF bulk on the 3V3 rail. With sleep/wake unused, tie VDDAU (pin 25) to the same VDDA rail (pin 29); decouple each power pin as directed by Microchip. If a ferrite bead is fitted for VDDA, put its 10 µF bulk capacitor on the device side. CCOMP is 4.7 µF to GND.
 - The host supplies the LAN8651 interface from 3V3/GND. The T1S pair also carries nominal 24 V DC, and optional J4 passes that same pair to a separate terminal; it does not power the interface. C10/C11 block bus DC from the PHY. C12 blocks DC through the selectable termination resistor. No shunt decoupling capacitors are placed across the bus or from either bus conductor to local GND.
-- J5 (`T1S THROUGH`, right edge near the neck) and J4 (`T1S IN`, far end) connect in parallel with main-board connector J3. Pin 1 is `T1S_P` and pin 2 is `T1S_N` on all three bus terminals. J6 (`24V OUT`) faces the left edge, with pin 1 positive and pin 2 return. Two 100 µH inductors feed a CDBHM160L-HF Schottky bridge. R6 (4.7 Ω, 1 W) and C13/C14 (1 µF and 10 µF, 50 V) filter the unregulated output. At the 250 mA target, R6 dissipates about 0.29 W. The shared output is estimated at roughly 21–22 V before wiring losses at that load. Provide current limiting at the source and verify loaded output on the prototype.
-- J8 is a 3-pin socket for a pin-compatible buck-converter module: pin 1=VIN, pin 2=GND, pin 3=VOUT. VIN is fed from the filtered, post-R6 `PWR_OUT_P` node shared with J6's unregulated output; J7 is the separate regulated output terminal (1=VOUT, 2=GND). C13 (1 uF) and C14 (10 uF) provide bulk filtering at that node. Confirm that the selected module accepts the actual input range, provides the desired output voltage/current, and has its required local input/output capacitance. R6 is a series current/inrush-limiting resistor, not a guaranteed soft-start circuit. The generic socket has no reverse-polarity or overvoltage protection. Snap off the add-on when these ports are not needed.
+- J5 (`T1S THROUGH`, toward J3) and J4 (`T1S IN`, far end) parallel main-board connector J3. Pin 1 is `T1S_P` and pin 2 is `T1S_N` on all three bus terminals. Two 100 µH inductors feed a CDBHM160L-HF Schottky bridge. R6 (4.7 Ω, 1 W) and C13/C14 (1 µF and 10 µF, 50 V) filter the unregulated rail. At the 250 mA target, R6 dissipates about 0.29 W and the filtered rail is estimated at roughly 21–22 V before wiring losses. Provide current limiting at the source and verify loaded output on the prototype.
+- J8 accepts a pin-compatible buck converter with pin 1 VIN, pin 2 GND, and pin 3 VOUT. Its VIN is always wired to the filtered rail. J15 connects pin 2 (`DC_OUT`) to either pin 1 (filtered DC) or pin 3 (buck VOUT). J6 and J13 put selected positive on pin 1 and common return on pin 2. Confirm the selected buck accepts the actual input range and is stable with its required local capacitance.
 
 ### 10BASE-T1S bus interface
 
@@ -119,9 +119,10 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | J3 | Phoenix Contact 1984617, PT 1,5/2-3,5-H, 2-position 3.5 mm pitch | Through-hole | Fit; confirm enclosure |
 | J4 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S IN on snap-off tab |
 | J5 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S THROUGH on snap-off tab |
-| J6 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional 24 V DC output on snap-off tab |
-| J7 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional regulated VOUT/GND on snap-off tab |
+| J6 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Selects filtered or regulated DC through J15 |
 | J8 | 3-pin female socket for buck module | 2.54 mm lead pitch, through-hole | 1=VIN, 2=GND, 3=VOUT; confirm module pinout and voltage range |
+| J10–J13 | 2-pin male bench headers | 2.54 mm pitch, through-hole | J3–J6 equivalents, respectively |
+| J15 | 3-pin male header and one 2-pin shunt | 2.54 mm pitch, through-hole | 1–2 filtered DC, 2–3 buck output |
 | L2, L3 | TDK CLF6045NIT-101M-D, 100 µH | 6.3 × 6.0 mm shielded SMD | Optional power extraction; confirm sourcing and thermal behavior |
 | D3 | Comchip CDBHM160L-HF Schottky bridge | MBS, 60 V, 1 A | Optional power extraction |
 | R6 | 4.7 Ω, 1 W | 2010 / 5025 metric | Series output resistor; dissipates about 0.29 W at 250 mA |
@@ -131,7 +132,7 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 
 ## Open hardware checks before fabrication
 
-1. Confirm the preserved 20.32 mm row spacing, 2.54 mm pitch, pad-1 orientation, and insertion depth against the controller socket. Check J3–J8 and enclosure clearance. If the extra ports are not needed, snap off the perforated tab along its neck.
+1. Confirm the preserved 20.32 mm row spacing, 2.54 mm pitch, pad-1 orientation, and insertion depth against the controller socket. Check the terminal, bench header, and buck module fit in the enclosure. If the extra ports are not needed, snap off the perforated tab along its neck.
 2. Choose the T1S terminal part from the available panel opening and wire gauge; verify it does not interfere with the ESP32 board or enclosure.
 3. Decide which modules will be the physical ends of each T1S segment; only those receive edge termination.
 4. This prototype is intended to tolerate a nominal 24 V differential bus and is not powered from it. Microchip notes there is no standardized PoDL solution for 10BASE-T1S multidrop mixing segments; treat the bus power scheme as application-specific. Verify the source's maximum DC voltage, current limit, cable, node count, segment length, and ESD/surge environment before freezing protection parts. Current stack intent is signal/top pour, inner-1 GND, inner-2 3V3, bottom signals; review impedance and return paths before release.
