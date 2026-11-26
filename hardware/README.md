@@ -2,21 +2,21 @@
 
 ## Power addon prototype files
 
-The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body is shorter than the 23 × 35 mm main PCB. The 3 mm neck has six 0.6 mm nonplated perforations with a clear center corridor for the T1S pair. The addon is 34.5 mm long measured from the snap line. Confirm the snap-off geometry with the board shop.
+The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body is shorter than the 23 × 35 mm main PCB. The 3 mm neck has eight 0.6 mm nonplated perforations on 1.2 mm centers, with no copper across the snap line. The addon is 34.5 mm long measured from the snap line including the neck remnant. Confirm the snap-off geometry with the board shop.
 
 - [Editable KiCad project](T1S_W5500_Lite.kicad_pro) · [schematic](T1S_W5500_Lite.kicad_sch) · [visual schematic](kicad/T1S_W5500_Lite.svg)
 - [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
-For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the filtered bus rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.
+For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the protected raw rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.
 
 ### Through-hole assembly
 
 - Install J1 and J2 on the bottom with the long pins facing the ESP socket. Pin spacing, hole positions, and pin assignments match the preceding layout.
-- Install J3–J6, J8, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s R6, C13, and C14 and the main board’s small bypass components on the bottom.
+- Install J3–J6, J8, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s D4, D5, C13 and C14 and the main board’s small bypass components on the bottom.
 - J10 parallels J3, J11 parallels J4, J12 parallels J5, and J13 parallels J6. Both pins match their terminal's numbering and carry the same voltage.
 - J16 exposes the host supply on the main board. Its labeled pins are 1 (`GND`) and 2 (`3V3`).
-- J5 faces J3 across the breakaway so a cable can link the two terminals after separation. J4 aligns with J5 at the far end, and J6 faces left. The J8 socket runs along the left edge. Check the buck module’s installed body clearance separately from the socket footprint.
+- J5 faces J3 across the breakaway. J12 and J10 provide the removable T1S connection before or after separation. Use a short twisted-pair harness wired 1→1 (P) and 2→2 (N). Remove it with power disconnected before snapping the boards apart. J4 aligns with J5 at the far end, and J6 faces left. The J8 socket runs along the left edge. Check the buck module’s installed body clearance separately from the socket footprint.
 
 To regenerate the sidecar from the repository root, run `hardware/kicad_create_board.py`, then `hardware/end_only/create_schematic.py hardware` with KiCad's Python. The second command links the schematic and board references.
 
@@ -24,11 +24,11 @@ To regenerate the sidecar from the repository root, run `hardware/kicad_create_b
 **PHY/MAC:** Microchip LAN8651B, 32-VQFN
 **Scope:** hardware only; firmware/ESPHome integration is deferred.
 
-**CAD status (2026-11-26):** Both variants have editable KiCad files and prototype fabrication exports. The power addon variant has a clean ERC, DRC, and schematic comparison. First article validation remains pending.
+**CAD status (2026-11-27):** Both variants have editable KiCad files and prototype fabrication exports. The power addon variant has a clean ERC, DRC, and schematic comparison. First article validation remains pending.
 
 ## Mechanical interface
 
-The replacement uses two 1×6 male headers to match the W5500 Lite host socket. The matching USR-ES1 drawing gives a 23 × 25 mm PCB outline, 2.54 mm pin pitch, and 20.32 mm row spacing. Prototype A preserves the header coordinates and adds a 10 mm extension at the T1S connector end. The 23 mm wide power addon joins the main module through a narrow breakaway neck with only the two T1S bus rails crossing it. Verify the fit and breakaway on a first article.
+The replacement uses two 1×6 male headers to match the W5500 Lite host socket. The matching USR-ES1 drawing gives a 23 × 25 mm PCB outline, 2.54 mm pin pitch, and 20.32 mm row spacing. Prototype A preserves the header coordinates and adds a 10 mm extension at the T1S connector end. The 23 mm wide power addon joins the main module through a narrow breakaway neck with the two T1S conductors carried by an external harness between J12 and J10. Verify the fit and breakaway on a first article.
 
 View from the component side, with the T1S connector at the bottom:
 
@@ -66,15 +66,19 @@ Host and support nets:
 - 12.4 kΩ, 1% RBIAS resistor to ground.
 - CCOMP: 4.7 µF to ground, LAN8651 only.
 - VDDP pin 7 uses C5/C6, pin 17 uses C15/C16, VDDAU pin 25 uses C8/C9, and VDDA pin 29 uses C17/C18. Each pair has 100 nF and 10 nF on the underside and a supply via at the pin breakout. The capacitors have separate ground vias, including two of the existing exposed-pad vias for C17 and C18. C4 is the 3.3 V bulk capacitor. C7 is the analog bulk capacitor on the device side of FB1. [Microchip LAN8650/1 reference schematics](https://onlinedocs.microchip.com/oxy/GUID-7A87AF7C-8456-416F-A89B-41F172C54117-en-US-10/GUID-5C89BCB7-35EE-4948-AF4E-D0FB9DE12E39.html)
-- The host supplies the LAN8651 interface from 3V3/GND. The T1S pair also carries nominal 24 V DC, and optional J4 passes that same pair to a separate terminal; it does not power the interface. C10/C11 block bus DC from the PHY. C12 blocks DC through the selectable termination resistor. No shunt decoupling capacitors are placed across the bus or from either bus conductor to local GND.
-- J5 (`T1S THROUGH`, toward J3) and J4 (`T1S IN`, far end) parallel main-board connector J3. Pin 1 is `T1S_P` and pin 2 is `T1S_N` on all three bus terminals. Two 100 µH inductors feed a CDBHM160L-HF Schottky bridge. R6 (4.7 Ω, 1 W) and C13/C14 (1 µF and 10 µF, 50 V) filter the unregulated rail. At the 250 mA target, R6 dissipates about 0.29 W and the filtered rail is estimated at roughly 21–22 V before wiring losses. Provide current limiting at the source and verify loaded output on the prototype.
-- J8 accepts a pin-compatible buck converter with pin 1 VIN, pin 2 GND, and pin 3 VOUT. Its VIN is always wired to the filtered rail. J15 connects pin 2 (`DC_OUT`) to either pin 1 (filtered DC) or pin 3 (buck VOUT). J6 and J13 put selected positive on pin 1 and common return on pin 2. Confirm the selected buck accepts the actual input range and is stable with its required local capacitance.
+- The host supplies the LAN8651 interface from 3V3/GND. The T1S pair can also carry nominal 24 V DC for the addon. The interface still uses the host supply. C10/C11 block bus DC from the PHY. C12 blocks DC through the selectable termination resistor. No shunt decoupling capacitors are placed across the bus or from either bus conductor to local GND.
+### Addon power and protection
+
+- J4 and J5 form the inline trunk (`ADDON_P` and `ADDON_N`). At J12 it branches to the removable main-board link and to L2/L3, a pair of adjacent identical 47 µH inductors. They feed the CDBHM160L-HF Schottky bridge. Use inductors from the same lot for first articles and check their match, loaded inductance and link performance. [Coilcraft part data](https://www.coilcraft.com/en-us/products/power/shielded-inductors/ferrite-drum/lps/lps4018/lps4018-473/) · [Microchip AN1848](https://www.microchip.com/en-us/application-notes/an1848)
+- U2 (TPS26624) has a nominal 300 mA current-limit setting for the 250 mA extraction target. R7–R9 set a rectified-input window of roughly 18 V rising undervoltage and 30 V overvoltage. C19 sets a controlled startup ramp. An overload or thermal fault can latch U2 off. Remove bus power to reset it. C13 (1 µF, 100 V X7R) sits at its input and C14 (10 µF, 50 V) at its output. [TI TPS2662x datasheet](https://www.ti.com/lit/ds/symlink/tps2662.pdf)
+- D4 and D5 are SMAJ28A TVS diodes on the bridge output and protected rail respectively. Their 28 V working standoff supports the prototype assumption of 24 V nominal and 26.4 V maximum continuous bus voltage. Use a floating injector with a source current limit to protect the trunk, bridge and D4 upstream of U2. Keep the addon’s output return separate from the main board’s host GND, including any paths through earthed USB or instruments. [SMAJ datasheet](https://www.littelfuse.com/assetdocs/tvs-diodes-smaj-datasheet?assetguid=13c2a823-03b8-4d1f-9ddc-9b44670aed9d)
+- J8 uses pin 1 VIN, pin 2 return, and pin 3 VOUT. The buck input is tied to the protected rail. Use a module that operates across the measured protected input range and tolerates at least 50 V transient input, including wiring overshoot above the TVS data-sheet clamp voltage. Check its required local capacitance. J15 connects pin 2 (`DC_OUT`) to pin 1 (protected raw DC) or pin 3 (buck VOUT). J6 and J13 put selected positive on pin 1 and return on pin 2. The raw rail varies with the bus voltage and wiring and bridge losses. Verify startup, load voltage, temperature and current limiting on the first article.
 
 ### 10BASE-T1S bus interface
 
-At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling capacitors. The main pair stays on the front copper through the coupling capacitors, choke, in-line ESD pads and J10 to J3. The copper pours have a cutout under the bus section. The addon trunk runs on the bottom through the breakaway, with short inner-layer branches to preserve J5’s facing pin order. The `T1S MDI` net class identifies these pairs in KiCad. Have the fabricator review the actual stackup against the 100 Ω differential target. The current geometry has no measured impedance result. [Microchip AN6174](https://www.microchip.com/en-us/application-notes/an6174)
+At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling capacitors. The main pair stays on the front copper through the coupling capacitors, choke, in-line ESD pads and J10 to J3. The copper pours have a cutout under the bus section. The addon trunk uses an adjacent pair on the bottom through the center of the addon and changes layers at the facing J5 connector to preserve P/N pin order. The `T1S MDI` net class identifies these pairs in KiCad. Have the fabricator review the actual stackup against the 100 Ω differential target. The current geometry has no measured impedance result. [Microchip AN6174](https://www.microchip.com/en-us/application-notes/an6174)
 
-The CAD copper-length difference is 0.09 mm from U1 to J3 and under 0.01 mm on the J3-to-J4 trunk. Both crystal traces stay on the front and run directly from U1 to Y1 in about 4.4 and 5.1 mm.
+The CAD copper-length difference is 0.09 mm from U1 to J3. Both crystal traces stay on the front and run directly from U1 to Y1 in about 4.4 and 5.1 mm.
 
 ### Drop length budget
 
@@ -83,10 +87,9 @@ Use **100 mm maximum from the physical T-junction to the LAN8651 pins** as the p
 | Drop connection | Longest PCB copper path to U1 | External drop cable target |
 | --- | ---: | ---: |
 | External T-junction to J3, main board only | 14.7 mm | ≤80 mm |
-| External T-junction to J4, addon attached | 53.8 mm | ≤40 mm |
-| J4/J5 used as the main-bus in/out connection | 35.0 mm from the J12 PCB branch | Keep the trunk connections inline |
+| J4/J5 used as main-bus in/out, with J12 as the local branch | J12/J10 harness plus main-board path | Keep J4/J5 inline and size the harness to keep the installed branch within 100 mm |
 
-The cable targets leave a few millimetres for connector and component paths. Check the actual installed path if the addon is separated and reconnected with a jumper. The PCB figures are CAD copper lengths.
+If the addon also sits on a drop cable from an external T-junction, include that cable, the addon traces, and the J12-to-J10 harness in the same 100 mm budget.
 
 R5 provides **100 Ω differential end termination** in series with C12, a 100 nF, 100 V DC-blocking capacitor. Populate R5 only for a physical segment end. The single-resistor implementation is a simplified differential termination. AN1718 describes split termination and common-mode options for systems that require them. [Microchip AN1718](https://www.microchip.com/en-us/application-notes/an1718)
 
@@ -141,10 +144,12 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | J10–J13 | 2-pin male bench headers | 2.54 mm pitch, through-hole | J3–J6 equivalents, respectively |
 | J15 | 3-pin male header and one 2-pin shunt | 2.54 mm pitch, through-hole | 1–2 filtered DC, 2–3 buck output |
 | J16 | 2-pin male bench header | 2.54 mm pitch, through-hole | 1 GND, 2 host 3.3 V |
-| L2, L3 | TDK CLF6045NIT-101M-D, 100 µH | 6.3 × 6.0 mm shielded SMD | Optional power extraction; confirm sourcing and thermal behavior |
+| L2, L3 | Coilcraft LPS4018-473MRC, 47 µH | 4 × 4 mm shielded SMD | Use an identical pair and check match and heating under load |
 | D3 | Comchip CDBHM160L-HF Schottky bridge | MBS, 60 V, 1 A | Optional power extraction |
-| R6 | 4.7 Ω, 1 W | 2010 / 5025 metric | Series output resistor; dissipates about 0.29 W at 250 mA |
-| C13, C14 | 1 µF + 10 µF, 50 V | 1206 + 1210 | Output filter capacitors |
+| U2 | TPS26624DRCR | VSON-10, exposed pad | eFuse with controlled ramp, overvoltage cutoff and latch-off |
+| D4, D5 | SMAJ28A | SMA | Input and output TVS clamps |
+| R7–R10 | 715 kΩ, 20 kΩ, 30.1 kΩ, 22.1 kΩ, all 1% | 0402 | Input voltage window and current limit |
+| C13, C14, C19 | 1 µF 100 V X7R, 10 µF 50 V, 10 nF 50 V X7R | 1206, 1210, 0402 | Input and output filtering and eFuse ramp |
 | J1, J2 | 1×6 male headers | 2.54 mm pitch | Fit, host-compatible |
 | TP* | Signal test pads | Small round pads | Fit |
 
@@ -161,7 +166,6 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 - Microchip LAN8650/1 datasheet and reference schematics: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/DataSheets/LAN8650-1-Data-Sheet-60001734.pdf
 - Microchip AN1718, LAN86xx BIN reference design: https://www.microchip.com/en-us/application-notes/an1718
 - Microchip AN1848, PoDL in 10BASE-T1S systems: https://onlinedocs.microchip.com/oxy/GUID-EE625E6A-B59C-4CC5-A378-0E964C859B33-en-US-7/GUID-048C1919-D515-4927-8F56-3522793B0CE3.html
-- TDK CLF6045NI 100 µH inductor datasheet: https://www.tdk-electronics.tdk.com/inf/30/ds/CLF6045NI-D.pdf
 - Comchip CDBHM Schottky bridge datasheet: https://www.comchiptech.com/admin/files/product/CDBHM120L-HF%20Thru.%20CDBHM1100L-HF%20RevD.pdf
 - Murata 100 nF 100 V X7R capacitor references: https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM188R72A104MA35-01A.pdf and https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/dynamic-model/component-list-d-mlcc-2506.ashx?cvid=20250805040419000000&la=en-us
 - Panasonic EZA-EG3W11AV ESD suppressor, 50 V rating: https://na.industrial.panasonic.com/products/circuit-protection/non-linear-resistors/lineup/esd-suppressor/series/70466

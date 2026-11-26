@@ -18,7 +18,8 @@ def add_net(name):
 nets = {n:add_net(n) for n in [
     'GND','3V3','MOSI','SCLK','CS_N','IRQ_N','RESET_N','MISO',
     'RBIAS','XTI','XTO','CCOMP','VDDA','PHY_P','PHY_N','PAIR_P','PAIR_N','T1S_P','T1S_N','TERM_RES',
-    'PWR_AC_P','PWR_AC_N','RECT_P','PWR_OUT_P','PWR_OUT_N','REG_OUT','DC_OUT'
+    'ADDON_P','ADDON_N','PWR_AC_P','PWR_AC_N','RECT_P','PWR_OUT_P','PWR_OUT_N',
+    'REG_OUT','DC_OUT','EFUSE_UV','EFUSE_OV','EFUSE_ILIM','EFUSE_SLEW'
 ]}
 
 def load_fp(lib, name):
@@ -31,7 +32,7 @@ def load_fp(lib, name):
 
 def add_fp(ref, value, lib, name, x, y, rot=0, mapping=None, dnp=False):
     # These project footprints move the silkscreen outline off tight edges.
-    if ref in ('J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'R6'):
+    if ref in ('J1', 'J2', 'J3', 'J4', 'J5', 'J6'):
         lib = 'ModuleParts'
     fp = load_fp(lib, name)
     fp.SetFPIDAsString(f'{lib}:{name}')
@@ -68,9 +69,9 @@ J3 = add_fp('J3','T1S BUS','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5
 # Optional snap-off terminal block. IN and THROUGH are parallel bus ports;
 # J15 selects which source appears on the single DC output terminal J6.
 J4 = add_fp('J4','T1S IN','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',9.75,66.00,0,
-            {1:'T1S_P',2:'T1S_N'})
+            {1:'ADDON_P',2:'ADDON_N'})
 J5 = add_fp('J5','T1S THROUGH','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',13.25,43.10,180,
-            {1:'T1S_P',2:'T1S_N'})
+            {1:'ADDON_P',2:'ADDON_N'})
 J6 = add_fp('J6','DC OUT','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',5.00,51.00,270,
             {1:'DC_OUT',2:'PWR_OUT_N'})
 J8 = add_fp('J8','3-PIN BUCK SOCKET','PowerSplit','Regulator_3Pin_Socket',2.70,64.65,270,
@@ -87,8 +88,8 @@ J16 = add_fp('J16','HOST 3V3 ACCESS','Connector_PinHeader_2.54mm',
 bench_headers = {}
 for ref, terminal, x, y, rotation, pair in (
     ('J10', 'J3', 10.23, 26.00, 90, ('T1S_P', 'T1S_N')),
-    ('J11', 'J4', 9.40, 60.50, 90, ('T1S_P', 'T1S_N')),
-    ('J12', 'J5', 10.65, 48.55, 90, ('T1S_P', 'T1S_N')),
+    ('J11', 'J4', 9.40, 60.50, 90, ('ADDON_P', 'ADDON_N')),
+    ('J12', 'J5', 10.65, 48.55, 90, ('ADDON_P', 'ADDON_N')),
     ('J13', 'J6', 10.65, 52.25, 0, ('DC_OUT', 'PWR_OUT_N')),
 ):
     bench_headers[terminal] = add_fp(
@@ -111,17 +112,17 @@ def connector_mark(label, x, y, layer=pcbnew.F_SilkS, angle=0):
 
 # Top-side legends identify the connector and key its pins by number.
 for label, x, y in (
-    ('J3 BUS',18.9,31.35), ('J10 T1S',17.25,26.0),
+    ('J3 BUS',18.9,31.35), ('J10 LINK',17.25,26.0), ('1:P  2:N',17.25,27.15),
     ('J16',15.80,0.90), ('GND',7.20,2.3), ('3V3',15.80,2.3),
-    ('J4 T1S IN',18.95,61.45), ('1:P  2:N',18.95,62.60),
+    ('J4 T1S IN',18.95,64.10), ('1:P  2:N',18.95,65.25),
     ('J5 T1S',4.05,40.65), ('THROUGH',4.05,41.80), ('2:N  1:P',4.05,42.95),
     ('J6 DC OUT',3.80,44.7), ('1:+  2:0V',3.80,45.85),
-    ('J12 THRU TEST',4.60,47.05), ('1:P  2:N',4.85,48.20),
+    ('J12 T1S LINK',4.60,47.05), ('1:P  2:N',4.85,48.20),
     ('J11 IN TEST',3.95,59.50), ('1:P  2:N',10.67,58.60),
     ('J13 DC TEST',5.0,57.45), ('+',12.73,52.25), ('0V',12.73,54.79),
     ('VIN',5.65,62.11), ('GND',5.65,64.65), ('OUT',5.65,67.19),
-    ('J15 SELECT',18.18,46.10), ('J15',16.25,49.8),
-    ('1:24V  2:OUT',18.55,59.35), ('3:REG',18.55,60.40),
+    ('J15',15.8,48.0),
+    ('1:RAW',18.95,66.60), ('2:OUT',18.95,67.95), ('3:REG',18.95,69.30),
 ):
     connector_mark(label, x, y)
 connector_mark('J8 BUCK SOCKET', 7.40, 65.1, angle=90)
@@ -133,14 +134,17 @@ for label, x, y in (
     ('J4 T1S IN',11.50,69.55), ('1 P',9.75,67.95), ('2 N',13.25,67.95),
     ('J5 T1S THRU',11.50,39.9), ('1 P',13.25,41.15), ('2 N',9.75,41.15),
     ('J6 DC OUT',4.60,47.80), ('1 +',2.60,51.0), ('2 0V',2.25,54.5),
-    ('J8 BUCK',4.50,59.70), ('VIN',5.25,62.11), ('GND',5.25,64.65), ('OUT',5.25,67.19),
+    ('J8 BUCK',4.50,59.70),
     ('J11 IN TEST',10.67,57.55), ('1 P',9.40,58.85), ('2 N',11.94,58.85),
-    ('J12 THRU TEST',9.15,45.3), ('1 P',10.65,46.92), ('2 N',13.19,46.92),
+    ('J12 T1S LINK',9.15,45.3), ('1 P',10.65,46.92), ('2 N',13.19,46.92),
     ('J13 DC TEST',7.60,56.45), ('1 +',8.55,52.25), ('2 0V',8.45,54.79),
-    ('J15 SELECT',18.95,46.10), ('1 24V',19.35,52.25),
-    ('2 OUT',19.35,54.79), ('3 REG',20.0,57.18),
+    ('J15 SELECT',18.95,39.25), ('1 RAW',19.35,40.45),
+    ('2 OUT',19.35,41.60), ('3 REG',19.35,42.75),
 ):
     connector_mark(label, x, y, pcbnew.B_SilkS)
+
+for label,y in (('VIN',62.11),('GND',64.65),('OUT',67.19)):
+    connector_mark(label,0.80,y,pcbnew.B_SilkS,angle=90)
 
 # The host header legend reads from the bottom, where the pins plug into the ESP.
 for x, ref, names in ((4.25, 'J1', ('GND','GND','MOSI','SCK','CS','INT')),
@@ -164,19 +168,25 @@ def add_r(ref, value, x, y, net1, net2, footprint='R_0603_1608Metric', rot=0, dn
 def add_c(ref, value, x, y, net1, net2, footprint='C_0603_1608Metric', rot=0, dnp=False):
     return add_fp(ref,value,'Capacitor_SMD',footprint,x,y,rot,{1:net1,2:net2},dnp)
 
-# Optional 24 V power splitter on the perforated tab. The two 100 uH series
-# inductors tap the T1S rails into a Schottky bridge, then R6 and C13/C14 form
-# the unregulated output filter. J8 accepts a pin-compatible 3-pin buck module.
-L2=add_fp('L2','TDK CLF6045NIT-101M-D 100uH','PowerSplit','L_CLF6045N_6.3x6.0',19.30,67.00,90,{1:'T1S_P',2:'PWR_AC_P'})
-L3=add_fp('L3','TDK CLF6045NIT-101M-D 100uH','PowerSplit','L_CLF6045N_6.3x6.0',19.30,42.00,270,{1:'T1S_N',2:'PWR_AC_N'})
-D3=add_fp('D3','CDBHM160L-HF','PowerSplit','Bridge_MBS_4Corner',19.30,52.50,180,
+# A matched extraction pair feeds the bridge and protected DC rail.
+L2=add_fp('L2','LPS4018-473MRC 47uH','Inductor_SMD','L_Coilcraft_LPS4018',20.12,48.24,0,{1:'ADDON_P',2:'PWR_AC_P'})
+L3=add_fp('L3','LPS4018-473MRC 47uH','Inductor_SMD','L_Coilcraft_LPS4018',20.12,43.78,0,{1:'ADDON_N',2:'PWR_AC_N'})
+D3=add_fp('D3','CDBHM160L-HF','PowerSplit','Bridge_MBS_4Corner',19.50,54.38,180,
           {'N':'PWR_OUT_N','P':'RECT_P','A':'PWR_AC_N','B':'PWR_AC_P'})
-R6=add_r('R6','4.7R 1W',19.30,59.55,'RECT_P','PWR_OUT_P','R_2010_5025Metric',0)
-R6.Flip(R6.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-C13=add_c('C13','1uF 50V',17.90,63.90,'PWR_OUT_P','PWR_OUT_N','C_1206_3216Metric',90)
-C14=add_c('C14','10uF 50V',21.00,63.90,'PWR_OUT_P','PWR_OUT_N','C_1210_3225Metric',90)
-for cap in (C13, C14):
-    cap.Flip(cap.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+C13=add_c('C13','1uF 100V X7R',18.60,59.40,'RECT_P','PWR_OUT_N','C_1206_3216Metric',0)
+C14=add_c('C14','10uF 50V',21.00,63.50,'PWR_OUT_P','PWR_OUT_N','C_1210_3225Metric',90)
+D4=add_fp('D4','SMAJ28A','Diode_SMD','D_SMA',20.00,54.55,90,{1:'RECT_P',2:'PWR_OUT_N'})
+D5=add_fp('D5','SMAJ28A','Diode_SMD','D_SMA',6.00,66.80,90,{1:'PWR_OUT_P',2:'PWR_OUT_N'})
+for part in (C13,C14,D4,D5):
+    part.Flip(part.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+U2=add_fp('U2','TPS26624DRCR','Package_SON','VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm',19.53,60.35,0,
+          {1:'RECT_P',2:'EFUSE_UV',3:'EFUSE_OV',4:None,5:'PWR_OUT_N',6:'PWR_OUT_N',
+           7:'EFUSE_ILIM',8:'EFUSE_SLEW',9:None,10:'PWR_OUT_P',11:'PWR_OUT_N'})
+R7=add_r('R7','715k 1%',16.05,59.70,'RECT_P','EFUSE_UV','R_0402_1005Metric')
+R8=add_r('R8','20k 1%',16.05,60.77,'EFUSE_UV','EFUSE_OV','R_0402_1005Metric')
+R9=add_r('R9','30.1k 1%',16.40,61.80,'EFUSE_OV','PWR_OUT_N','R_0402_1005Metric')
+R10=add_r('R10','22.1k 1%',22.18,61.20,'EFUSE_ILIM','PWR_OUT_N','R_0402_1005Metric',270)
+C19=add_c('C19','10nF 50V X7R',22.18,59.10,'EFUSE_SLEW','PWR_OUT_N','C_0402_1005Metric',90)
 
 # Reset and SPI pulls.
 add_r('R1','10k',17.00,5.20,'3V3','CS_N')
@@ -240,7 +250,7 @@ def add_zone(netname, layer):
     board.Add(z)
 # Four-layer stack intent: top signal/ground pour, inner-1 ground plane,
 # inner-2 3V3 plane, bottom signal routing. Power tab is deliberately left
-# without planes; only the two T1S conductors cross the breakaway neck.
+# without host ground. The breakaway neck is free of copper.
 add_zone('GND',pcbnew.F_Cu)
 add_zone('GND',pcbnew.In1_Cu)
 add_zone('3V3',pcbnew.In2_Cu)
@@ -248,7 +258,7 @@ add_zone('3V3',pcbnew.In2_Cu)
 # Main 23 x 35 mm module with an optional sidecar tab for T1S in/through and
 # a separate 24 V terminal.
 # The tab joins through a narrow neck. Non-plated mouse-bite holes are added
-# after routing; the two bus traces pass through the clear middle of the row.
+# after routing. The removable harness carries T1S across the neck.
 def edge(x1,y1,x2,y2):
     s=pcbnew.PCB_SHAPE(board); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetStart(pt(x1,y1)); s.SetEnd(pt(x2,y2)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(0.05)); board.Add(s)
 outline=[(0,0),(23,0),(23,35),(16.5,35),(16.5,38),(23,38),(23,71),
@@ -286,7 +296,7 @@ def autoroute_all():
     pads=[]
     for fp in board.GetFootprints():
         if fp.GetReference() in ('J4','J5','J6','J8','J10','J11','J12','J13','J15','J16',
-                                 'L2','L3','D3','R6','C13','C14'):
+                                 'L2','L3','D3','D4','D5','U2','R7','R8','R9','R10','C13','C14','C19'):
             # Optional sidecar terminals use explicit wide tracks below;
             # keep the coarse router inside the 23 mm main-board envelope.
             continue
@@ -446,7 +456,7 @@ def connect_route(ref,num,net,entry,exitp,via_at, lane, qfn_at, qfnpad):
 autoroute_all()
 # Drill the mouse-bite line after coarse routing so the router only sees the
 # main 23 mm envelope. These are NPTH holes, not routed Edge.Cuts circles.
-for i,x in enumerate((7.30,8.50,9.65,13.35,14.50,15.70),start=1):
+for i,x in enumerate((7.30,8.50,9.70,10.90,12.10,13.30,14.50,15.70),start=1):
     add_fp('MB%d'%i,'MOUSE BITE','Breakaway','MouseBite_0.6mm',x,36.5)
 # SCLK escapes north of the adjacent SPI fanouts, then uses B.Cu to reach J1.
 via('SCLK',3.00,11.12)
@@ -513,61 +523,94 @@ track('TERM_RES', pcbnew.B_Cu, [padxy(C12,2),padxy(R5,1)], 0.25)
 # LAN8651 exposed-pad thermal/ground via field; all vias are GND and connect
 # the exposed pad/top pour to the inner-1 ground plane.
 for x,y in [(10.90,11.20),(12.10,11.20),(10.90,12.40),(12.10,12.40)]: via('GND',x,y)
-# Keep the bus paired through the neck and down the addon. The two
-# inner-layer branches preserve the facing terminal's pin numbering.
+# J10 and J12 are connected by the removable link. J4 and J5 preserve
+# their pin assignments at the two outward-facing connector openings.
 thru_test = bench_headers['J5']
 in_test = bench_headers['J4']
 dc_test = bench_headers['J6']
-track('T1S_P', pcbnew.B_Cu, [padxy(J3,1),(10.65,32.40),(10.65,37.1),(7.90,39.85),
-                            (7.90,45.80),padxy(thru_test,1),(12.30,50.20),
-                            (12.30,57.60),padxy(in_test,1),padxy(J4,1)], 0.60)
-track('T1S_P', pcbnew.In2_Cu, [padxy(thru_test,1),(13.25,44.83),padxy(J5,1)], 0.60)
-through_branch = (16.19,43.1)
-track('T1S_N', pcbnew.B_Cu, [padxy(J3,2),(12.35,32.40),(12.35,37.10),(16.19,40.94),
-                            through_branch,(16.19,45.55),padxy(thru_test,2),(14.0,49.36),
-                            (14.0,58.44),padxy(in_test,2),padxy(J4,2)], 0.60)
-track('T1S_N', pcbnew.In1_Cu, [padxy(thru_test,2),(9.75,45.11),padxy(J5,2)], 0.60)
+track('ADDON_P',pcbnew.In2_Cu,[padxy(thru_test,1),(13.25,45.95),padxy(J5,1)],0.30)
+track('ADDON_N',pcbnew.In1_Cu,[padxy(thru_test,2),(9.75,45.11),padxy(J5,2)],0.30)
+track('ADDON_P',pcbnew.B_Cu,[padxy(thru_test,1),(12.16,50.06),(12.16,57.74),
+                             padxy(in_test,1),(9.40,65.65),padxy(J4,1)],0.30)
+track('ADDON_N',pcbnew.B_Cu,[padxy(thru_test,2),(12.91,48.83),(12.91,59.53),
+                             padxy(in_test,2),(11.94,64.69),padxy(J4,2)],0.30)
 
-# The opposite-corner inductors feed the bridge in the right-hand bay.
-tap_n = (18.0,39.25)
-tap_p = (18.0,69.75)
-via('T1S_N', *tap_n)
-via('T1S_P', *tap_p)
-track('T1S_N', pcbnew.B_Cu, [through_branch,(16.9,42.39),(16.9,40.35),tap_n], 0.60)
-track('T1S_N', pcbnew.F_Cu, [tap_n,padxy(L3,1)], 0.70)
-track('T1S_P', pcbnew.In2_Cu, [padxy(J4,1),(9.75,68.2),(10.75,69.2),
-                              (17.45,69.2),tap_p], 0.60)
-track('T1S_P', pcbnew.F_Cu, [tap_p,padxy(L2,1)], 0.70)
-track('PWR_AC_N', pcbnew.F_Cu, [padxy(L3,2),(19.3,47.4),(20.5,48.6),padxy(D3,'A')], 0.60)
-track('PWR_AC_P', pcbnew.F_Cu, [padxy(L2,2),(19.3,63.55),(17.0,61.25),
-                               (17.0,50.6),padxy(D3,'B')], 0.60)
+# Both extraction branches start at J12 and use one via each.
+tap_p,tap_n = (17.10,48.24),(17.10,43.78)
+via('ADDON_P',*tap_p)
+via('ADDON_N',*tap_n)
+track('ADDON_P',pcbnew.In2_Cu,[padxy(thru_test,1),(10.65,49.90),(15.44,49.90),tap_p],0.30)
+track('ADDON_N',pcbnew.B_Cu,[padxy(thru_test,2),(13.19,47.0),(16.41,43.78),tap_n],0.30)
+track('ADDON_P',pcbnew.F_Cu,[tap_p,padxy(L2,1)],0.30)
+track('ADDON_N',pcbnew.F_Cu,[tap_n,padxy(L3,1)],0.30)
+coil_p,bridge_p = (21.95,50.67),(17.55,52.68)
+coil_n,bridge_n = (21.89,41.73),(20.15,50.64)
+for net,coil_end,bridge_end,layer,pin,inductor in (
+    ('PWR_AC_P',coil_p,bridge_p,pcbnew.In2_Cu,'B',L2),
+    ('PWR_AC_N',coil_n,bridge_n,pcbnew.In1_Cu,'A',L3),
+):
+    via(net,*coil_end)
+    via(net,*bridge_end)
+    track(net,pcbnew.F_Cu,[padxy(inductor,2),coil_end],0.40)
+    track(net,layer,[coil_end,bridge_end],0.40)
+    track(net,pcbnew.F_Cu,[bridge_end,padxy(D3,pin)],0.40)
 
-# The filter components mount on the back beside the bridge.
-rectified = (18.10,57.20)
-bridge_return = (21.75,55.5)
-filter_positive = (15.75,60.075)
-filter_return = (20.15,66.8)
-for net, position in (('RECT_P',rectified),('PWR_OUT_N',bridge_return),
-                      ('PWR_OUT_P',filter_positive),('PWR_OUT_N',filter_return)):
-    via(net,*position)
-track('RECT_P', pcbnew.F_Cu, [padxy(D3,'P'),rectified], 0.60)
-track('RECT_P', pcbnew.B_Cu, [rectified,padxy(R6,1)], 0.60)
-track('PWR_OUT_N', pcbnew.F_Cu, [padxy(D3,'N'),bridge_return], 0.60)
-track('PWR_OUT_N', pcbnew.In1_Cu, [bridge_return,(22.05,55.8),(22.05,64.90),filter_return], 0.65)
-track('PWR_OUT_N', pcbnew.B_Cu, [filter_return,padxy(C14,2),padxy(C13,2)], 0.60)
-track('PWR_OUT_P', pcbnew.B_Cu, [padxy(R6,2),(21.6125,61.8125),padxy(C14,1),
-                                padxy(C13,1),(15.75,62.425),filter_positive], 0.60)
+# Local protection supply, return stitching, and thermal pad.
+rect_via = (17.35,56.55)
+bridge_return = (21.35,56.55)
+out_via = (21.35,58.91)
+filter_positive = (15.65,62.90)
+filter_return = (22.05,66.45)
+thermal_return = (19.10,62.70)
+slew_return = (22.13,57.78)
+tvs_output = (5.00,63.20)
+tvs_return = (7.38,68.80)
+for net,coordinates in (
+    ('RECT_P',(rect_via,)),
+    ('PWR_OUT_P',(out_via,tvs_output)),
+    ('PWR_OUT_N',(bridge_return,filter_return,thermal_return,slew_return,tvs_return)),
+):
+    for p in coordinates:
+        via(net,*p)
+
+track('RECT_P',pcbnew.F_Cu,[padxy(D3,'P'),rect_via,(17.35,58.70),padxy(U2,1)],0.30)
+track('RECT_P',pcbnew.F_Cu,[(17.35,58.70),(16.54,58.70),padxy(R7,1)],0.18)
+track('RECT_P',pcbnew.B_Cu,[padxy(D4,1),(17.35,55.20),rect_via,padxy(C13,1)],0.45)
+track('PWR_OUT_N',pcbnew.F_Cu,[padxy(D3,'N'),(20.95,57.38),bridge_return],0.45)
+track('PWR_OUT_N',pcbnew.B_Cu,[padxy(D4,2),bridge_return],0.45)
+track('PWR_OUT_N',pcbnew.B_Cu,[padxy(C13,2),(20.075,58.1),padxy(D4,2)],0.45)
+
+track('EFUSE_UV',pcbnew.F_Cu,[padxy(U2,2),(17.15,59.85),padxy(R7,2),padxy(R8,1)],0.15)
+track('EFUSE_OV',pcbnew.F_Cu,[padxy(U2,3),(16.73,60.35),padxy(R8,2),padxy(R9,1)],0.15)
+track('EFUSE_SLEW',pcbnew.F_Cu,[padxy(U2,8),(21.56,60.35),(22.18,59.73),padxy(C19,1)],0.15)
+track('EFUSE_ILIM',pcbnew.F_Cu,[padxy(U2,7),(21.42,60.85),padxy(R10,1)],0.15)
+
+track('PWR_OUT_N',pcbnew.F_Cu,[padxy(C19,2),slew_return],0.22)
+track('PWR_OUT_N',pcbnew.F_Cu,[padxy(R10,2),padxy(U2,6),(19.30,61.35),padxy(U2,5),padxy(R9,2)],0.24)
+track('PWR_OUT_N',pcbnew.F_Cu,[(19.30,61.35),thermal_return],0.40)
+track('PWR_OUT_N',pcbnew.B_Cu,[padxy(C14,2),filter_return],0.45)
+
+track('PWR_OUT_P',pcbnew.F_Cu,[padxy(U2,10),(21.08,58.645),out_via],0.25)
+track('PWR_OUT_P',pcbnew.B_Cu,[out_via,(21.40,61.50),padxy(C14,1)],0.45)
+track('PWR_OUT_P',pcbnew.In2_Cu,[out_via,(21.40,63.70),(16.45,63.70),filter_positive],0.45)
+track('PWR_OUT_P',pcbnew.In2_Cu,[(7.0,58.95),(5.0,60.95),tvs_output],0.40)
+track('PWR_OUT_P',pcbnew.B_Cu,[tvs_output,padxy(D5,1)],0.45)
+track('PWR_OUT_N',pcbnew.In1_Cu,[bridge_return,(22.18,57.03),(22.18,65.5),filter_return],0.55)
+track('PWR_OUT_N',pcbnew.In1_Cu,[thermal_return,(20.00,63.15),(22.18,63.15)],0.50)
+track('PWR_OUT_N',pcbnew.B_Cu,[padxy(D5,2),tvs_return],0.45)
+track('PWR_OUT_N',pcbnew.In1_Cu,[tvs_return,(7.38,65.8),(6.23,64.65),(4.85,64.65)],0.45)
+track('PWR_OUT_N',pcbnew.In1_Cu,[slew_return,(22.18,57.83)],0.40)
 
 # The terminal and its test header share the selectable DC output and return.
 track('DC_OUT', pcbnew.In1_Cu, [padxy(J6,1),(9.4,51.0),padxy(dc_test,1),(12.26,52.25),padxy(J15,2)], 0.65)
 track('PWR_OUT_N', pcbnew.In2_Cu, [padxy(J6,2),(10.36,54.5),padxy(dc_test,2)], 0.65)
 track('PWR_OUT_N', pcbnew.In1_Cu, [padxy(dc_test,2),(7.4,58.04),(7.4,61.4),
                                   (6.6,62.2),(6.6,62.9),(4.85,64.65),padxy(J8,2)], 0.65)
-track('PWR_OUT_N', pcbnew.In1_Cu, [filter_return,(17.05,63.7),(8.0,63.7),
+track('PWR_OUT_N', pcbnew.In1_Cu, [thermal_return,(18.10,63.7),(8.0,63.7),
                                   (7.05,64.65),(4.85,64.65)], 0.65)
-track('PWR_OUT_P', pcbnew.In2_Cu, [filter_positive,(15.15,60.075),(14.025,58.95),
+track('PWR_OUT_P', pcbnew.In2_Cu, [filter_positive,(15.65,60.575),(14.025,58.95),
                                   (7.0,58.95),(3.84,62.11),padxy(J8,1)], 0.60)
-track('PWR_OUT_P', pcbnew.In2_Cu, [filter_positive,(17.0,58.825),(17.0,53.70),padxy(J15,1)], 0.60)
+track('PWR_OUT_P', pcbnew.In2_Cu, [filter_positive,(18.30,60.25),(18.30,55.0),padxy(J15,1)], 0.60)
 track('REG_OUT', pcbnew.F_Cu, [padxy(J8,3),(6.05,67.19),(7.3,65.94),(7.3,59.50),
                                (9.35,57.45),(12.18,57.45),padxy(J15,3)], 0.60)
 

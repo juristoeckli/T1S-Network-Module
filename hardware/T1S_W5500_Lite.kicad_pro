@@ -280,7 +280,8 @@
     "netclass_patterns": [
       {"netclass": "T1S MDI", "pattern": "/PHY_?"},
       {"netclass": "T1S MDI", "pattern": "/PAIR_?"},
-      {"netclass": "T1S MDI", "pattern": "T1S_?"}
+      {"netclass": "T1S MDI", "pattern": "T1S_?"},
+      {"netclass": "T1S MDI", "pattern": "ADDON_?"}
     ]
   },
   "pcbnew": {

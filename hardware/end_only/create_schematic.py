@@ -109,9 +109,21 @@ def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
           (stroke (width 0) (type default)) (fill (type background)))
         (polyline (pts (xy 1.27 -1.27) (xy 1.27 1.27))
           (stroke (width 0.508) (type default)) (fill (type none)))'''
+    elif style == "inductor":
+        graphic = '\n'.join(
+            f"(arc (start {x} 0) (mid {x + 0.635} 0.635) (end {x + 1.27} 0) "
+            "(stroke (width 0) (type default)) (fill (type none)))"
+            for x in (-2.54, -1.27, 0, 1.27)
+        )
+    elif style == "tvs":
+        graphic = '''(polyline (pts (xy 0.9 -1.27) (xy 0.9 1.27) (xy -0.9 0) (xy 0.9 -1.27))
+          (stroke (width 0) (type default)) (fill (type background)))
+        (polyline (pts (xy -1.55 1.27) (xy -0.9 1.27) (xy -0.9 -1.27) (xy -0.25 -1.27))
+          (stroke (width 0.3) (type default)) (fill (type none)))'''
     else:
         graphic = BOX
-    pins = [pin_block("1", "1", -3.81, 0, 0), pin_block("2", "2", 3.81, 0, 180)]
+    names = {"tvs": ("K", "A"), "inductor": ("~", "~")}.get(style, ("1", "2"))
+    pins = [pin_block("1", names[0], -3.81, 0, 0), pin_block("2", names[1], 3.81, 0, 180)]
     return symbol_definition(lib_id, ref, value, graphic, pins, style)
 
 
@@ -209,7 +221,7 @@ def instance(lib_id: str, ref: str, value: str, footprint: str,
              anchor: tuple[float, float], pin_numbers: list[str],
              field_side: str = "above", dnp: bool = False) -> str:
     x, y = anchor
-    body = {"U1": 20.32, "L1": 8.89, "Y1": 3.81, "D3": 3.81,
+    body = {"U1": 20.32, "U2": 7.62, "L1": 8.89, "Y1": 3.81, "D3": 3.81,
             "L2": 2.54, "L3": 2.54, "FB1": 2.54}.get(ref, 0)
     if ref.startswith("J"):
         body = 1.27 * len(pin_numbers)
@@ -291,6 +303,14 @@ def main() -> None:
         "B": (-5.08, 2.54), "A": (-5.08, -2.54),
         "P": (5.08, 2.54), "N": (5.08, -2.54),
     }
+    protected_addon = "U2" in footprints
+    efuse_pins = {
+        "1": (-10.16, 6.35), "2": (-10.16, 3.81), "3": (-10.16, 1.27),
+        "4": (-10.16, -1.27), "5": (-10.16, -3.81), "6": (-10.16, -6.35),
+        "7": (10.16, -3.81), "8": (10.16, -1.27), "9": (10.16, 1.27),
+        "10": (10.16, 6.35), "11": (0, -10.16),
+    }
+    efuse_names = ("IN", "UVLO", "OVP", "SHDN", "RTN", "GND", "ILIM", "dVdT", "FLT", "OUT", "EP")
     if sidecar:
         ids.update({"L": "T1S_Local:Power_Inductor", "BR": "T1S_Local:Schottky_Bridge",
                     "BUCK": "T1S_Local:Buck_Socket"})
@@ -302,6 +322,16 @@ def main() -> None:
                            x, y, 0 if x < 0 else 180)
                  for pin, (x, y) in bridge_pins.items()]),
             connector_symbol(ids["BUCK"], "J", "Buck socket", 3, ("VIN", "GND", "VOUT")),
+        ])
+    if protected_addon:
+        ids.update({"EF": "T1S_Local:TPS26624", "TVS": "T1S_Local:TVS_Unidirectional"})
+        defs.extend([
+            symbol_definition(ids["EF"], "U", "TPS26624",
+                '(rectangle (start -7.62 -7.62) (end 7.62 7.62) (stroke (width 0) (type default)) (fill (type background)))',
+                [pin_block(pin, efuse_names[int(pin) - 1], x, y, 0 if x < 0 else 180 if x else 90,
+                           "power_in" if pin in ("1", "5", "6", "11") else "power_out" if pin == "10" else "passive")
+                 for pin, (x, y) in efuse_pins.items()]),
+            two_pin_symbol(ids["TVS"], "D", "TVS", "tvs"),
         ])
 
     placed: list[str] = []
@@ -340,6 +370,14 @@ def main() -> None:
             "J6": (387, 163), "J8": (348, 232), "J15": (390, 229),
             "J11": (345, 253), "J12": (389, 253), "J13": (387, 185), "J16": (29, 143),
         })
+    if protected_addon:
+        anchors.update({
+            "U2": (386.08, 116.84), "D4": (337.82, 108.0), "C13": (337.82, 121.92),
+            "D5": (381.0, 149.86), "C14": (381.0, 163.83),
+            "R7": (326.39, 171.45), "R8": (340.36, 171.45), "R9": (354.33, 171.45),
+            "R10": (337.82, 184.15), "C19": (337.82, 196.85), "J6": (388.62, 183.0),
+            "J13": (388.62, 200.66),
+        })
 
     anchors = {ref: tuple(round(v / 1.27) * 1.27 for v in point)
                for ref, point in anchors.items()}
@@ -349,6 +387,7 @@ def main() -> None:
         for pad in fp.Pads():
             pin_map[pad.GetNumber()] = pad.GetNetname() or ""
         if ref == "U1": kind, lib_id, pin_numbers = "LAN8651", ids["LAN8651"], [str(i) for i in range(1, 34)]
+        elif ref == "U2": kind, lib_id, pin_numbers = "EF", ids["EF"], list(efuse_pins)
         elif ref in ("J1", "J2"): kind, lib_id, pin_numbers = "J6", ids["J6"], [str(i) for i in range(1, 7)]
         elif ref in ("JTERM", "J9", "J15"): kind, lib_id, pin_numbers = "J3", ids["J3"], ["1", "2", "3"]
         elif ref in ("J3", "J4", "J5", "J6", "J10", "J11", "J12", "J13", "J16"):
@@ -358,6 +397,7 @@ def main() -> None:
         elif ref == "L1": kind, lib_id, pin_numbers = "CMC", ids["CMC"], ["1", "2", "3", "4"]
         elif ref in ("L2", "L3"): kind, lib_id, pin_numbers = "L", ids["L"], ["1", "2"]
         elif ref == "D3": kind, lib_id, pin_numbers = "BR", ids["BR"], list(bridge_pins)
+        elif ref in ("D4", "D5"): kind, lib_id, pin_numbers = "TVS", ids["TVS"], ["1", "2"]
         elif ref.startswith("R"): kind, lib_id, pin_numbers = "R", ids["R"], ["1", "2"]
         elif ref.startswith("C"): kind, lib_id, pin_numbers = "C", ids["C"], ["1", "2"]
         elif ref.startswith("D"): kind, lib_id, pin_numbers = "D", ids["D"], ["1", "2"]
@@ -387,6 +427,9 @@ def main() -> None:
         elif kind == "BR":
             pin_locals = bridge_pins
             left_nums = {"A", "B"}
+        elif kind == "EF":
+            pin_locals = efuse_pins
+            left_nums = {pin for pin, (x, _) in pin_locals.items() if x < 0}
         else:
             pin_locals = {"1": (-3.81, 0), "2": (3.81, 0)}
             left_nums = {"1"}
@@ -473,17 +516,41 @@ def main() -> None:
 
         link(("L2", "2"), ("D3", "B"))
         link(("L3", "2"), ("D3", "A"), 346.71)
-        link(("D3", "P"), ("R6", "1"))
-        path(("R6", "2"), (401.32, 77.47), (401.32, 109.22), (360.68, 109.22),
-             (360.68, 120.65), (360.68, 135.89), ("C14", "1"))
-        path(("C13", "1"), (360.68, 120.65))
-        wires.append(junction(360.68, 120.65))
-        labels.append(label("PWR_OUT_P", 360.68, 109.22, 180))
-        path(("C13", "2"), (394.97, 120.65), (394.97, 135.89), ("C14", "2"))
-        labels.append(label("PWR_OUT_N", 394.97, 135.89, 0))
+        if protected_addon:
+            link(("D3", "P"), ("U2", "1"), 370.84)
+            for group, left, right, supply in ((("D4", "C13"), 323.85, 350.52, "/RECT_P"),
+                                               (("D5", "C14"), 367.03, 394.97, "PWR_OUT_P")):
+                upper, lower = group
+                y1 = pin_points[upper, "1"][1][1]
+                y2 = pin_points[lower, "1"][1][1]
+                path((upper, "1"), (left, y1), (left, y2), (lower, "1"))
+                path((upper, "2"), (right, y1), (right, y2), (lower, "2"))
+                labels.append(label(supply, left, y1, 180))
+                labels.append(label("PWR_OUT_N", right, y2, 0))
+            divider_row = pin_points["R7", "2"][1][1]
+            for upstream, downstream, x in (("R7", "R8", 332.74), ("R8", "R9", 347.98)):
+                pin = (upstream, "2")
+                dot = (x, divider_row)
+                path(pin, dot, (downstream, "1"))
+                end = (x, round(divider_row + 3.81, 4))
+                path(dot, end)
+                wires.append(junction(*dot))
+                labels.append(label(pin_points[pin][0], *end, 180))
+            _, (_, out_y), _ = pin_points["U2", "10"]
+            path(('U2','10'), (412.75,out_y), (412.75,140.97), (367.03,140.97), (367.03,149.86))
+            wires.append(junction(367.03,149.86))
+        else:
+            link(("D3", "P"), ("R6", "1"))
+            path(("R6", "2"), (401.32, 77.47), (401.32, 109.22), (360.68, 109.22),
+                 (360.68, 120.65), (360.68, 135.89), ("C14", "1"))
+            path(("C13", "1"), (360.68, 120.65))
+            wires.append(junction(360.68, 120.65))
+            labels.append(label("PWR_OUT_P", 360.68, 109.22, 180))
+            path(("C13", "2"), (394.97, 120.65), (394.97, 135.89), ("C14", "2"))
+            labels.append(label("PWR_OUT_N", 394.97, 135.89, 0))
 
         link(("J6", "1"), ("J13", "1"), 361.95)
-        link(("J6", "2"), ("J13", "2"), 354.33)
+        link(("J6", "2"), ("J13", "2"), 358.14)
 
     for pin, (net, (x, y), left) in pin_points.items():
         if pin in used_pins:
@@ -493,11 +560,12 @@ def main() -> None:
             path(pin, end)
         labels.append(label(net, *end, 180 if left else 0))
 
-    flags = [("3V3", 76.2), ("VDDA", 101.6)]
+    flags = [("3V3", 76.2, 191.77), ("VDDA", 101.6, 191.77)]
     if sidecar:
-        flags.append(("GND", 63.5))
-    for i, (net, x) in enumerate(flags, 1):
-        y = 191.77
+        flags.append(("GND", 63.5, 191.77))
+    if protected_addon:
+        flags.extend((("/RECT_P", 316.23, 208.28), ("PWR_OUT_N", 340.36, 208.28)))
+    for i, (net, x, y) in enumerate(flags, 1):
         flag = instance("T1S_Local:Power_Flag", f"#FLG0{i}", "PWR_FLAG", "", (x, y), ["1"])
         placed.append(flag.replace("(in_bom yes)", "(in_bom no)").replace("(on_board yes)", "(on_board no)"))
         labels.append(label(net, x, y, 0))
@@ -505,7 +573,8 @@ def main() -> None:
     sheet_note = "Breakaway power extraction with optional buck socket" if sidecar else "No 24 V bus power injection circuit on this module"
     sidecar_heading = (
         text_item("Breakaway power addon", 321, 28, 1.7)
-        + text_item("J15: 1-2 = filtered 24 V\n2-3 = buck output", 365, 246, 1.1)
+        + text_item("J15: 1-2 = protected raw DC\n2-3 = buck output", 365, 246, 1.1)
+        + (text_item("Removable twisted pair: J10.1 to J12.1, J10.2 to J12.2", 311.15, 36.83, 1.05) if protected_addon else "")
         if sidecar else ""
     )
     root = f'''(kicad_sch
@@ -549,6 +618,7 @@ def main() -> None:
         nc_names = {
             ("U1", "1"): "INH", ("U1", "6"): "DNC", ("U1", "15"): "DNC",
             ("U1", "24"): "WAKE_OUT", ("Y1", "2"): "NC", ("Y1", "4"): "NC",
+            ("U2", "4"): "SHDN", ("U2", "9"): "FLT",
         }
         for ref, fp in footprints.items():
             path = pcbnew.KIID_PATH()

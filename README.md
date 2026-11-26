@@ -20,7 +20,7 @@ The main-board revision grounds the crystal case, uses 12 pF C0G load capacitors
 
 ![Angled KiCad render of the populated red PCB with terminals, headers, and power components](hardware/kicad/board_3d_populated.png)
 
-Populated view with representative component models. The optional buck module socket is empty. Install the two ESP host headers from the underside, with their long pins toward the ESP socket. The screw terminals, bench headers, buck socket, and inductors mount on top.
+Populated view with representative component models. The optional buck module socket is empty. Install the two ESP host headers from the underside, with their long pins toward the ESP socket. The screw terminals, bench headers, buck socket, and inductors mount on top. The addon’s filter capacitors and TVS diodes mount underneath.
 
 | Top view | Bottom view |
 | --- | --- |
@@ -45,39 +45,39 @@ For a physical T1S segment end, fit **R5 (100 Ω, 1%, 1206)** on the underside. 
 
 ## Power addon
 
-The addon body is **23 × 33 mm** beside the **23 × 35 mm** main board. The perforated neck adds 3 mm to the joined outline.
+The **23 × 33 mm** addon extends in line with the T1S connector on the **23 × 35 mm** main board. The perforated neck adds 3 mm to the joined outline.
 
 | Screw terminal | Wire entry | 2.54 mm bench header | Pins 1 / 2 |
 | --- | --- | --- | --- |
 | J3 · Main board T1S bus | Main board end | J10 | T1S_P / T1S_N |
-| J4 · T1S IN | Addon far end | J11 | T1S_P / T1S_N |
-| J5 · T1S THROUGH | Main-facing edge, opposite J3 | J12 | T1S_P / T1S_N |
+| J4 · T1S IN | Addon far end | J11 | ADDON_P / ADDON_N |
+| J5 · T1S THROUGH | Main-facing edge, opposite J3 | J12 | ADDON_P / ADDON_N |
 | J6 · DC OUT | Addon left edge | J13 | Selected DC positive / return |
 
-J3, J4, and J5 share the same T1S pair. Use J3 as the end connector when the addon is removed. Only the two T1S traces cross the breakaway neck. The bench headers are wired in parallel with their terminals and carry any DC present on those pins.
+J4 and J5 form the addon’s inline T1S trunk. To connect the main board, fit a short removable 2.54 mm twisted-pair harness from **J12 to J10**, with pin 1 to pin 1 and pin 2 to pin 2. The harness is required even when the boards are joined. The perforated snap line is copper-free on all layers. Disconnect power and remove the harness before snapping the boards apart. Use J3 when the main board runs standalone. Each bench header parallels its terminal and carries any bus DC on those pins.
 
-Connector names and pin assignments are printed on top, and the underside also identifies the pins. The legends use `P` and `N` for the T1S pair, and `+` and `0V` for the DC output and return. The two inductors sit in the right-hand corners with the bridge rectifier between them. R6 and filter capacitors C13 and C14 mount underneath.
+Connector names and pin assignments are printed on top, and the underside also identifies the pins. The legends use `P` and `N` for the T1S pair, and `+` and `0V` for the DC output and return. The adjacent 47 µH inductors tap both conductors at J12 and feed a Schottky bridge. A TPS26624 eFuse controls inrush, limits output current, and disconnects the load outside its input-voltage window. Two TVS diodes clamp transient pulses.
 
 J8 is the 2.54 mm buck module socket along the left edge. Pin 1 is VIN, pin 2 is GND, and pin 3 is VOUT. Check the installed module’s body clearance against the nearby connectors and enclosure. J15 selects the source for J6 and J13. Move the single shunt with power disconnected.
 
 | J15 shunt | J6 and J13 output |
 | --- | --- |
-| 1–2 | Filtered bus DC. Nominal 24 V input, with voltage drop through the extraction circuit. |
+| 1–2 | Protected raw DC. The output follows the nominal 24 V bus minus wiring and extraction losses. |
 | 2–3 | Buck-regulated output. Fit a compatible module in J8. |
 | Removed | DC positive disconnected. The return remains connected. |
 
-The extraction circuit targets **250 mA** from the bus. The current available at the regulated output depends on the buck module and its output voltage.
+The extraction circuit targets **250 mA steady-state** from the bus. Use a floating, current-limited injector rated for the load, with a nominal 24 V bus and a prototype steady-state maximum of 26.4 V. Keep the addon return floating relative to the host and check for earth paths through USB, test equipment and the load. The regulated output current depends on the buck module and its output voltage. [Voltage and protection details](hardware/README.md#addon-power-and-protection)
 
 ## Visual schematics
 
 ```mermaid
 flowchart LR
-    J4["J4 T1S IN"] --- BUS["T1S pair"]
-    BUS --- J3["J3 Main PCB"]
-    BUS --- J5["J5 T1S THROUGH"]
-    BUS --> FILTER["L2/L3 and D3<br/>R6 + C13/C14 filter"]
-    FILTER -->|Filtered DC| J15["J15 shunt selector"]
-    FILTER -->|VIN| BUCK["J8 buck socket"]
+    J4["J4 T1S IN"] --- TRUNK["J12 trunk tap"] --- J5["J5 T1S THROUGH"]
+    TRUNK -. Removable twisted pair .- J10["J10 / J3 Main PCB"]
+    TRUNK --> BRIDGE["L2/L3 + D3 rectifier"]
+    BRIDGE --> PROTECT["U2 eFuse<br/>D4/D5 TVS + C13/C14 filters"]
+    PROTECT -->|Protected raw DC| J15["J15 shunt selector"]
+    PROTECT -->|VIN| BUCK["J8 buck socket"]
     BUCK -->|VOUT| J15
     J15 -->|Selected DC| J6["J6 terminal + J13 bench header"]
 ```
@@ -91,10 +91,10 @@ flowchart LR
 
 ## Prototype status and next steps
 
-The addon CAD reports zero ERC or DRC violations, zero unconnected items, and zero schematic-to-PCB mismatches. Hardware validation is pending. [ERC](hardware/erc.json) · [DRC](hardware/drc.json)
+The joined KiCad project reports zero ERC or DRC violations, zero unconnected items, and zero schematic-to-PCB mismatches. Hardware validation is pending. [ERC](hardware/erc.json) · [DRC](hardware/drc.json)
 
 1. Check the board against the host socket, enclosure, terminal blocks, and selected buck module. Confirm the breakaway perforations with the PCB shop.
 2. Select a buck module with the documented pinout, input range, output voltage, and load rating. Confirm assembly parts against the [hardware notes](hardware/README.md) and [BOM](hardware/bom.csv).
-3. Bring up the LAN8651 on an unpowered T1S pair. Check SPI, termination, and link traffic. Then qualify the powered bus for loaded voltage, heating, and link stability.
+3. Bring up the LAN8651 on an unpowered T1S pair. Check SPI, termination, and link traffic. Then qualify the powered bus for startup, loaded voltage, heating, current limiting, and link stability at up to 250 mA.
 
 See the [hardware notes](hardware/README.md) for connector details, design assumptions, and CAD regeneration. See [third-party notices](THIRD_PARTY_NOTICES.md) for the adapted KiCad footprints.
