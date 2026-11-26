@@ -2,6 +2,8 @@
 
 A KiCad hardware prototype that replaces a W5500 Lite style plug-in module on an ESP32 host with a LAN8651B 10BASE-T1S MAC-PHY. The host supplies 3.3 V and communicates with the LAN8651 over SPI. Firmware support requires a LAN865x-capable driver.
 
+The main-board revision grounds the crystal case, uses 12 pF C0G load capacitors, and provides a local bypass pair at each LAN8651 supply pin. The hardware notes list the parts, pin assignments, and first-article clock checks. [Main-board hardware notes](hardware/README.md#clock-bias-and-power)
+
 ## Board variants
 
 | Variant | Size | Files |

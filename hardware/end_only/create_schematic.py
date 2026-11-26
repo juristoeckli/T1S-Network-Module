@@ -115,14 +115,14 @@ def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
     return symbol_definition(lib_id, ref, value, graphic, pins, style)
 
 
-def crystal_symbol(lib_id: str) -> str:
+def crystal_symbol(lib_id: str, ground_case: bool) -> str:
     graphic = '''(rectangle (start -1.524 -3.81) (end 1.524 3.81)
       (stroke (width 0) (type default)) (fill (type background)))'''
     pins = [
         pin_block("1", "XTI", -5.08, -2.54, 0),
-        pin_block("2", "NC", -5.08, 2.54, 0),
+        pin_block("2", "GND" if ground_case else "NC", -5.08, 2.54, 0),
         pin_block("3", "XTO", 5.08, 2.54, 180),
-        pin_block("4", "NC", 5.08, -2.54, 180),
+        pin_block("4", "GND" if ground_case else "NC", 5.08, -2.54, 180),
     ]
     return symbol_definition(lib_id, "Y", "Crystal", graphic, pins, "crystal")
 
@@ -137,7 +137,7 @@ def cmc_symbol(lib_id: str, pins: dict[str, tuple[float, float]]) -> str:
     return symbol_definition(lib_id, "L", "Common-mode choke", graphic, terminals, "choke")
 
 
-def lan8651_symbol(lib_id: str) -> str:
+def lan8651_symbol(lib_id: str, check_ground: bool) -> str:
     pin_names = {
         1: "INH", 2: "VSS", 3: "VSS", 4: "TEST", 5: "VSS", 6: "DNC",
         7: "VDDP", 8: "RESET_N", 9: "IRQ_N", 10: "SDO", 11: "CS_N",
@@ -149,6 +149,8 @@ def lan8651_symbol(lib_id: str) -> str:
     }
     passive = {2, 3, 5, 14, 16, 18, 19, 20, 22, 23, 33}
     power_in = {4, 7, 17, 25, 29}
+    if check_ground:
+        power_in.update((2, 3, 5, 33))
     outputs = {1, 9, 10, 24}
     inputs = {8, 11, 12, 13, 27, 30, 31, 32, 26, 21}
     graphic = '''(rectangle (start -15.24 -20.32) (end 15.24 20.32)
@@ -164,7 +166,8 @@ def lan8651_symbol(lib_id: str) -> str:
         y = (i - 7.5) * 2.54
         ptype = "power_in" if num in power_in else "output" if num in outputs else "input" if num in inputs else "passive"
         pins.append(pin_block(str(num), pin_names[num], 17.78, y, 180, ptype, hide_name=False))
-    pins.append(pin_block("33", pin_names[33], 0, 22.86, 270, "passive"))
+    pins.append(pin_block("33", pin_names[33], 0, 22.86, 270,
+                          "power_in" if check_ground else "passive"))
     return symbol_definition(lib_id, "U", "LAN8651B1-E/LMX", graphic, pins, "10BASE-T1S MAC-PHY SPI")
 
 
@@ -272,12 +275,12 @@ def main() -> None:
         "J2": "T1S_Local:Connector_01x02",
     }
     defs.extend([
-        lan8651_symbol(ids["LAN8651"]),
+        lan8651_symbol(ids["LAN8651"], check_ground=sidecar),
         two_pin_symbol(ids["R"], "R", "Resistor", "resistor"),
         two_pin_symbol(ids["C"], "C", "Capacitor", "capacitor"),
         two_pin_symbol(ids["FB"], "FB", "Ferrite bead", "ferrite"),
         two_pin_symbol(ids["D"], "D", "ESD suppressor", "diode"),
-        crystal_symbol(ids["Y"]),
+        crystal_symbol(ids["Y"], ground_case=sidecar),
         cmc_symbol(ids["CMC"], cmc_pins),
         connector_symbol(ids["J6"], "J", "1x06 connector", 6),
         connector_symbol(ids["J3"], "J", "1x03 connector", 3),
@@ -325,9 +328,12 @@ def main() -> None:
             "C10": (205.74, 106.68), "C11": (205.74, 86.36), "L1": (245.11, 96.52),
             "D1": (274.32, 120.65), "D2": (274.32, 74.93), "J3": (299.72, 96.52),
             "C12": (220.98, 138.43), "R5": (251.46, 138.43), "J10": (289.56, 145.0),
-            "C4": (148.59, 212.09), "C5": (148.59, 226.06), "C6": (148.59, 240.03),
-            "C7": (226.06, 212.09), "C8": (226.06, 226.06), "C9": (226.06, 240.03),
-            "FB1": (190.50, 198.12),
+            "C4": (148.59, 186.69), "C7": (246.38, 186.69),
+            "C5": (105.41, 224.79), "C6": (105.41, 238.76),
+            "C15": (157.48, 224.79), "C16": (157.48, 238.76),
+            "C8": (209.55, 224.79), "C9": (209.55, 238.76),
+            "C17": (261.62, 224.79), "C18": (261.62, 238.76),
+            "FB1": (198.12, 186.69),
             "J4": (345, 48), "J5": (389, 48),
             "L2": (331.47, 77.47), "L3": (331.47, 90.17), "D3": (359.41, 80.01),
             "R6": (384.81, 77.47), "C13": (378.46, 120.65), "C14": (378.46, 135.89),
@@ -452,22 +458,18 @@ def main() -> None:
         link(("Y1", "1"), ("C1", "1"), 187.96)
         link(("Y1", "3"), ("C2", "1"))
 
-        for refs, left, right in ((["C4", "C5", "C6"], 132.08, 167.64),
-                                  (["C7", "C8", "C9"], 209.55, 246.38)):
+        link(("FB1", "2"), ("C7", "1"))
+        for refs, left, right in ((["C5", "C6"], 92.71, 118.11),
+                                  (["C15", "C16"], 144.78, 170.18),
+                                  (["C8", "C9"], 196.85, 222.25),
+                                  (["C17", "C18"], 248.92, 274.32)):
             for pin, rail in (("1", left), ("2", right)):
                 rows = [pin_points[ref, pin][1][1] for ref in refs]
                 net = pin_points[refs[0], pin][0]
                 for ref, row in zip(refs, rows):
                     path((ref, pin), (rail, row))
                 path(*[(rail, row) for row in rows])
-                wires.append(junction(rail, rows[1]))
-                if refs[0] == "C7" and pin == "1":
-                    y = pin_points["FB1", "2"][1][1]
-                    path(("FB1", "2"), (rail, y), (rail, rows[0]))
-                    wires.append(junction(rail, rows[0]))
-                    labels.append(label(net, rail, y, 0))
-                else:
-                    labels.append(label(net, rail, rows[0], 180 if pin == "1" else 0))
+                labels.append(label(net, rail, rows[0], 180 if pin == "1" else 0))
 
         link(("L2", "2"), ("D3", "B"))
         link(("L3", "2"), ("D3", "A"), 346.71)
@@ -491,7 +493,10 @@ def main() -> None:
             path(pin, end)
         labels.append(label(net, *end, 180 if left else 0))
 
-    for i, (net, x) in enumerate([("3V3", 76.2), ("VDDA", 101.6)], 1):
+    flags = [("3V3", 76.2), ("VDDA", 101.6)]
+    if sidecar:
+        flags.append(("GND", 63.5))
+    for i, (net, x) in enumerate(flags, 1):
         y = 191.77
         flag = instance("T1S_Local:Power_Flag", f"#FLG0{i}", "PWR_FLAG", "", (x, y), ["1"])
         placed.append(flag.replace("(in_bom yes)", "(in_bom no)").replace("(on_board yes)", "(on_board no)"))
@@ -521,6 +526,7 @@ def main() -> None:
   {text_item("T1S coupling, protection, and end termination", 205, 27, 1.6)}
   {text_item("Fit R5 at a physical segment end", 209, 154, 1.3) if sidecar else ""}
   {text_item("Supply bypass and bias network", 90, 196, 1.6)}
+  {"".join(text_item(name, x, 213.36, 1.3) for name, x in (("U1 pin 7", 98), ("U1 pin 17", 150), ("U1 pin 25", 202), ("U1 pin 29", 254))) if sidecar else ""}
   {sidecar_heading}
   {"".join(placed)}
   {"".join(wires)}

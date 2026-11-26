@@ -185,22 +185,30 @@ add_r('R3','10k',17.00,9.00,'3V3','IRQ_N')
 R4=add_r('R4','12.4k 1%',5.40,14.60,'RBIAS','GND',rot=180)
 
 # 25 MHz crystal and load caps.
-Y1=add_fp('Y1','ABM8G-25.000MHZ-D4Y-T','Crystal','Crystal_SMD_3225-4Pin_3.2x2.5mm',8.65,17.55,270,{1:'XTI',2:None,3:'XTO',4:None})
-C1=add_c('C1','15pF C0G',5.80,16.15,'XTI','GND','C_0402_1005Metric',180)
-C2=add_c('C2','15pF C0G',9.50,20.65,'XTO','GND','C_0402_1005Metric',270)
+Y1=add_fp('Y1','ABM8G-25.000MHZ-D4Y-T','Crystal','Crystal_SMD_3225-4Pin_3.2x2.5mm',8.65,17.55,270,{1:'XTI',2:'GND',3:'XTO',4:'GND'})
+C1=add_c('C1','12pF 50V C0G',5.80,16.15,'XTI','GND','C_0402_1005Metric',180)
+C2=add_c('C2','12pF 50V C0G',9.50,20.65,'XTO','GND','C_0402_1005Metric',270)
 
 # LAN8651 reference power decoupling and CCOMP.
-add_c('C3','4.7uF',6.80,12.10,'CCOMP','GND','C_0805_2012Metric',90)
-add_c('C4','10uF',16.50,16.50,'3V3','GND','C_0805_2012Metric')
-add_c('C5','100nF',17.30,13.50,'3V3','GND')
-add_c('C6','10nF',17.30,11.30,'3V3','GND')
-# Separate analog bypass cluster on the back to keep clear of the host SPI pullups.
-C7=add_c('C7','10uF',16.65,8.80,'VDDA','GND','C_0805_2012Metric')
-C8=add_c('C8','100nF',16.50,11.00,'VDDA','GND')
-C9=add_c('C9','10nF',16.50,13.20,'VDDA','GND')
-for fp in (C7,C8,C9): fp.Flip(pt(16.50,pcbnew.ToMM(fp.GetPosition().y)), True)
-FB=add_r('FB1','Ferrite bead',19.00,15.50,'3V3','VDDA','R_0603_1608Metric',90)
-FB.Flip(pt(19.00,15.50), True)
+add_c('C3','4.7uF 16V X7R',6.80,12.10,'CCOMP','GND','C_0805_2012Metric',90)
+add_c('C4','10uF 16V X7R',16.50,16.50,'3V3','GND','C_0805_2012Metric')
+C7=add_c('C7','10uF 16V X7R',16.65,8.80,'VDDA','GND','C_0805_2012Metric')
+C7.Flip(C7.GetPosition(),pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+FB=add_fp('FB1','742792641 300R@100MHz','Inductor_SMD','L_0603_1608Metric',19.00,15.50,90,{1:'3V3',2:'VDDA'})
+FB.Flip(FB.GetPosition(),pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+
+# Each row gives the PHY supply pin, its escape via, and the two local
+# underside capacitors with their individual ground via locations.
+local_bypass = (
+    (7,'3V3',(14.90,10.80),(
+        ('C5',15.55,10.25,0,(16.85,10.70)),('C6',15.55,11.55,0,(16.85,11.65)))),
+    (17,'3V3',(8.55,9.85),(
+        ('C15',7.75,9.35,180,(7.25,10.0)),('C16',8.73,8.10,0,(9.88,7.8)))),
+    (25,'VDDA',(9.20,14.24),(
+        ('C8',8.25,14.55,180,(7.15,14.35)),('C9',8.25,13.35,180,(7.85,13.92)))),
+    (29,'VDDA',(11.73,15.31),(
+        ('C17',12.87,14.60,180,(12.10,12.40)),('C18',12.87,13.55,180,(12.10,11.20)))),
+)
 
 # Flow-through bus interface and a DC-blocked, population-only termination.
 C10=add_c('C10','100nF 100V',12.35,17.10,'PHY_P','PAIR_P','C_0603_1608Metric',270)
@@ -401,7 +409,7 @@ def autoroute_all():
 
     # Route timing/PHY signals before the broad 3V3 fanout so the power tree
     # does not consume the narrow channels around the QFN and support parts.
-    route_order=[n for n in nets if n not in ('GND','3V3','T1S_P','T1S_N','PAIR_P','PAIR_N','PHY_P','PHY_N','XTI','XTO','TERM_RES','MISO','CS_N','RBIAS')]+['3V3']
+    route_order=[n for n in nets if n not in ('GND','3V3','VDDA','T1S_P','T1S_N','PAIR_P','PAIR_N','PHY_P','PHY_N','XTI','XTO','TERM_RES','MISO','CS_N','RBIAS')]+['3V3']
     for net in route_order:
         eps=[p for p in pads if p[2]==net]
         if len(eps)<2: continue
@@ -486,6 +494,8 @@ for x,y in ((5.32,17.0),(9.5,21.60)):
     via('GND',x,y)
 track('GND', pcbnew.F_Cu, [padxy(C1,2),(5.32,17.0)], 0.20)
 track('GND', pcbnew.F_Cu, [padxy(C2,2),(9.5,21.60)], 0.20)
+via('GND',6.62,18.65)
+track('GND',pcbnew.F_Cu,[padxy(Y1,2),(6.62,18.65)],0.20)
 
 # Keep the PHY-to-connector pair on F.Cu, going directly through the
 # coupling capacitors, choke, suppressor pads, and the test-header pads.
@@ -561,11 +571,9 @@ track('PWR_OUT_P', pcbnew.In2_Cu, [filter_positive,(17.0,58.825),(17.0,53.70),pa
 track('REG_OUT', pcbnew.F_Cu, [padxy(J8,3),(6.05,67.19),(7.3,65.94),(7.3,59.50),
                                (9.35,57.45),(12.18,57.45),padxy(J15,3)], 0.60)
 
-# Use one ground via for each capacitor in the backside analog bypass bank.
-for cap,dx,dy in ((C7,1.85,-0.45),(C8,0.85,0),(C9,0.85,0)):
-    x,y = padxy(cap,2)
-    via('GND',x+dx,y+dy)
-    track('GND',pcbnew.B_Cu,[(x,y),(x+dx,y+dy)],0.20)
+# Give the analog bulk capacitor a nearby path to the ground plane.
+via('GND',19.45,8.35)
+track('GND',pcbnew.B_Cu,[padxy(C7,2),(19.45,8.35)],0.20)
 
 def route_inner(net, source_fp, source_pad, target_fp, target_pad, target_layer, escape=None):
     """Route a dense signal over F/B/In1 while honoring existing copper."""
@@ -688,28 +696,48 @@ def route_inner(net, source_fp, source_pad, target_fp, target_pad, target_layer,
 
 # Connect the host 3.3 V plane to the PHY, pull-up and bypass network.
 for ref, pin, entry in (
-    ('U1', 4, (14.90, 12.05)), ('U1', 17, (8.55, 9.85)),
-    ('C4', 1, (15.0, 16.80)), ('C6', 1, (16.525, 12.30)),
+    ('U1', 4, (14.90, 12.05)), ('C4', 1, (15.0, 16.80)),
     ('FB1', 1, (18.35, 14.675)), ('R3', 1, (14.65, 9.30)),
 ):
     fp = next(f for f in board.GetFootprints() if f.GetReference() == ref)
     track('3V3', fp.GetLayer(), [padxy(fp, pin), entry], 0.18 if ref != 'U1' else 0.15)
     via('3V3', *entry)
-track('3V3', pcbnew.F_Cu, [padxy(U1, 7), (14.90, 10.55), (14.90, 12.05)], 0.15)
-track('3V3', pcbnew.F_Cu, [padxy(board.FindFootprintByReference('C5'), 1), (16.525, 12.30)], 0.18)
 
-# Feed both VDDA pins from the filtered side of FB1 through the bypass bank.
-analog_entries = [(9.20, 14.24), (11.73, 15.31)]
-for pin, entry in zip((25, 29), analog_entries):
-    escape = [(11.75, 14.95)] if pin == 29 else []
-    track('VDDA', pcbnew.F_Cu, [padxy(U1, pin), *escape, entry], 0.15)
-    via('VDDA', *entry)
-track('VDDA', pcbnew.B_Cu, [padxy(C7, 1), padxy(C8, 1), padxy(C9, 1)], 0.22)
-analog_tap = (15.0, 13.20)
-track('VDDA', pcbnew.B_Cu, [padxy(C9, 1), analog_tap], 0.22)
-via('VDDA', *analog_tap)
-track('VDDA', pcbnew.In2_Cu, [analog_entries[0], (13.8, 14.24), analog_tap], 0.25)
-track('VDDA', pcbnew.In1_Cu, [analog_entries[1], (14.0, 15.31), (15.0, 14.31), analog_tap], 0.25)
+for pin,net,entry,capacitors in local_bypass:
+    escape = {7:[(14.65,10.55)],29:[(11.75,14.95)]}.get(pin,[])
+    track(net,pcbnew.F_Cu,[padxy(U1,pin),*escape,entry],0.15)
+    via(net,*entry)
+    supply_path = [entry]
+    for index,(ref,x,y,rotation,ground) in enumerate(capacitors):
+        value = ('100nF 16V X7R','10nF 16V X7R')[index]
+        cap = add_c(ref,value,x,y,net,'GND','C_0402_1005Metric',rotation)
+        cap.Flip(cap.GetPosition(),pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        if pin == 29:
+            if index == 0:
+                supply_path.append((12.64,15.31))
+            supply_path.append(padxy(cap,1))
+            # Return each capacitor to a different existing EP stitching via.
+            ground_bends = ((11.85,14.06),(11.85,12.65)) if index == 0 else ((12.79,13.15),(12.79,11.89))
+        else:
+            track(net,pcbnew.B_Cu,[entry,padxy(cap,1)],0.18)
+            via('GND',*ground)
+            ground_bends = ()
+        track('GND',pcbnew.B_Cu,[padxy(cap,2),*ground_bends,ground],0.18)
+    if pin == 29:
+        track(net,pcbnew.B_Cu,supply_path,0.18)
+
+# The analog bulk capacitor and pin-local branches share the filtered rail.
+bulk_entry = (14.25,7.50)
+bead_entry = (19.0,17.35)
+analog_tap = (15.6,13.2)
+for point in (bulk_entry,bead_entry,analog_tap):
+    via('VDDA',*point)
+track('VDDA',pcbnew.B_Cu,[padxy(C7,1),bulk_entry],0.25)
+track('VDDA',pcbnew.B_Cu,[padxy(FB,2),bead_entry],0.25)
+track('VDDA',pcbnew.In2_Cu,[bulk_entry,(14.25,7.85),(15.6,9.20),analog_tap],0.25)
+track('VDDA',pcbnew.In2_Cu,[bead_entry,(17.6,17.35),(15.6,15.35),analog_tap],0.25)
+track('VDDA',pcbnew.In2_Cu,[local_bypass[2][2],(14.56,14.24),analog_tap],0.25)
+track('VDDA',pcbnew.In1_Cu,[local_bypass[3][2],(14.0,15.31),(15.6,13.71),analog_tap],0.25)
 
 # Stitch the outer ground pour to the inner plane on the main board.
 via('GND', 5.60, 6.70)

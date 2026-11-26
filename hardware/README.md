@@ -8,7 +8,7 @@ The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body
 - [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
-For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the filtered bus rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article. The LAN8651 bypass layout uses the shared capacitor banks described below. The archived [Prototype A](end_only/prototype/README.md) uses dedicated local bypass pairs and has no addon.
+For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the filtered bus rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.
 
 ### Through-hole assembly
 
@@ -57,15 +57,15 @@ Host and support nets:
 
 - `SDI`, `SDO`, `SCLK`, `CS_N`, `IRQ_N`, `RESET_N` map directly to the corresponding header pads above.
 - `TEST` strap, `WAKE_IN`, `INH`, `WAKE_OUT`, and unused `DIO*` pins follow Microchip's LAN8651 no-sleep guidance. TEST is tied to VDDP/3V3, WAKE_IN is held low, INH and WAKE_OUT are left unconnected, unused DIO pins 14, 16, 18, 19, 20, 22, and 23 are tied directly to GND, and DNC pins 6 and 15 remain floating.
-- VSS pins 2, 3, 5, and the exposed pad connect to GND. WAKE_IN pin 32 is also held at GND for no-sleep operation. Pins 6 and 15 are DNC and must remain unconnected.
+- VSS pins 2, 3, 5, and the exposed pad connect to GND. KiCad treats them as power inputs and checks them against the GND power flag.
 - The current placement includes four exposed-pad ground vias and an inner-1 ground plane. Confirm the via tenting/paste strategy with the fabricator before assembly; these vias sit inside the exposed-pad solder area.
 
 ### Clock, bias, and power
 
-- 25 MHz crystal at XTI/XTO. The end-only prototype uses Abracon ABM8G-25.000MHZ-D4Y-T (10 pF CL, 60 Ω ESR, -40 to +85°C) with 15 pF C0G load capacitors as a first-build candidate. Microchip gives `CL = Cx/2 + Cstray`, with Cstray usually 2–5 pF; at 15 pF this estimates CL = 9.5–12.5 pF. Confirm oscillator startup margin and loaded frequency on assembled boards before freezing the clock BOM.
+- Y1 is an Abracon ABM8G-25.000MHZ-D4Y-T, rated at 25 MHz and 10 pF load. Case pins 2 and 4 connect to GND. C1 and C2 are 12 pF C0G, which gives a nominal 10 pF effective load with 4 pF of stray capacitance. Check oscillator startup and loaded frequency on the first assembled board. [Abracon part and package specifications](https://abracon.com/parametric/crystals/ABM8G-25.000MHZ-D4Y-T)
 - 12.4 kΩ, 1% RBIAS resistor to ground.
 - CCOMP: 4.7 µF to ground, LAN8651 only.
-- VDDP pins 7 and 17 each need local 0.1 µF and 0.01 µF capacitors; prioritize the 0.01 µF closest to its pin and give each capacitor dedicated power and ground vias. The current placement does not yet provide two local pairs. Add 10 µF bulk on the 3V3 rail. With sleep/wake unused, tie VDDAU (pin 25) to the same VDDA rail (pin 29); decouple each power pin as directed by Microchip. If a ferrite bead is fitted for VDDA, put its 10 µF bulk capacitor on the device side. CCOMP is 4.7 µF to GND.
+- VDDP pin 7 uses C5/C6, pin 17 uses C15/C16, VDDAU pin 25 uses C8/C9, and VDDA pin 29 uses C17/C18. Each pair has 100 nF and 10 nF on the underside and a supply via at the pin breakout. The capacitors have separate ground vias, including two of the existing exposed-pad vias for C17 and C18. C4 is the 3.3 V bulk capacitor. C7 is the analog bulk capacitor on the device side of FB1. [Microchip LAN8650/1 reference schematics](https://onlinedocs.microchip.com/oxy/GUID-7A87AF7C-8456-416F-A89B-41F172C54117-en-US-10/GUID-5C89BCB7-35EE-4948-AF4E-D0FB9DE12E39.html)
 - The host supplies the LAN8651 interface from 3V3/GND. The T1S pair also carries nominal 24 V DC, and optional J4 passes that same pair to a separate terminal; it does not power the interface. C10/C11 block bus DC from the PHY. C12 blocks DC through the selectable termination resistor. No shunt decoupling capacitors are placed across the bus or from either bus conductor to local GND.
 - J5 (`T1S THROUGH`, toward J3) and J4 (`T1S IN`, far end) parallel main-board connector J3. Pin 1 is `T1S_P` and pin 2 is `T1S_N` on all three bus terminals. Two 100 µH inductors feed a CDBHM160L-HF Schottky bridge. R6 (4.7 Ω, 1 W) and C13/C14 (1 µF and 10 µF, 50 V) filter the unregulated rail. At the 250 mA target, R6 dissipates about 0.29 W and the filtered rail is estimated at roughly 21–22 V before wiring losses. Provide current limiting at the source and verify loaded output on the prototype.
 - J8 accepts a pin-compatible buck converter with pin 1 VIN, pin 2 GND, and pin 3 VOUT. Its VIN is always wired to the filtered rail. J15 connects pin 2 (`DC_OUT`) to either pin 1 (filtered DC) or pin 3 (buck VOUT). J6 and J13 put selected positive on pin 1 and common return on pin 2. Confirm the selected buck accepts the actual input range and is stable with its required local capacitance.
@@ -121,9 +121,12 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | R1, R2, R3 | Yageo RC0603FR-0710KL, 10 kΩ, 1% | 0603 | CS_N, RESET_N, IRQ_N pull-ups |
 | R_IRQ | 10 kΩ | 0603 | Optional |
 | C_COMP | 4.7 µF | 0805, per datasheet voltage and derating | Fit |
-| C1, C2 | Murata GRM1555C1H150JA01, 15 pF C0G, 50 V, 0402 | 0402 | Fit; prototype candidate, confirm loaded frequency |
-| C_PWR | Reference-schematic 10 µF/0.1 µF/0.01 µF network | 0402–0805 | Fit as shown in LAN8651 reference |
-| FB1 | Ferrite bead, optional | 0603 | DNP initially unless needed by reference/layout |
+| C1, C2 | 12 pF, 50 V, C0G | 0402 | Fit for prototype clock testing |
+| C3 | 4.7 µF, 16 V, X7R, low ESR | 0805 | CCOMP |
+| C4, C7 | 10 µF, 16 V, X7R | 0805 | 3.3 V and filtered analog bulk |
+| C5, C8, C15, C17 | 100 nF, 16 V, X7R | 0402 | Local bypass |
+| C6, C9, C16, C18 | 10 nF, 16 V, X7R | 0402 | Local bypass |
+| FB1 | Würth 742792641, 300 Ω at 100 MHz | 0603 | Fit in series with the VDDA rail |
 | C10, C11 | TDK C1608X7S2A104M080AE, 100 nF, 100 V, X7S | 0603 | PHY AC coupling |
 | C12 | Murata GRM188R72A104MA35D, 100 nF, 100 V, X7R | 0603 | Fit; series DC block for R_TERM |
 | D1, D2 | Panasonic EZAEG3W11AV, 50 V rated ESD suppressor | 0603 | Fit; verify bus transients stay within rating |
@@ -166,5 +169,5 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 - Microchip LAN8650/1 hardware design checklist: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/UserGuides/LAN8650-1-Hardware-Design-Checklist-UG-60001746.pdf
 - USR-ES1/W5500 Lite dimensions: https://www.pusr.com/download/datasheet/USR-ES1_datasheet.pdf
 - Abracon ABM8G-25.000MHZ-D4Y-T crystal specifications: https://abracon.com/parametric/crystals/ABM8G-25.000MHZ-D4Y-T
-- Murata 15 pF C0G capacitor part list: https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/static-model/component-list-s-mlcc-2608.ashx?cvid=20261106010000000000&la=en-us
+- [Würth 742792641 datasheet](https://www.we-online.com/components/products/datasheet/742792641.pdf)
 - W5500 Lite reference photo: [BerryBase MO-W5500 product listing](https://www.berrybase.de/en/w5500-spi-ethernet-module)
