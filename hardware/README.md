@@ -76,6 +76,18 @@ At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling ca
 
 The CAD copper-length difference is 0.09 mm from U1 to J3 and under 0.01 mm on the J3-to-J4 trunk. Both crystal traces stay on the front and run directly from U1 to Y1 in about 4.4 and 5.1 mm.
 
+### Drop length budget
+
+Use **100 mm maximum from the physical T-junction to the LAN8651 pins** as the project installation budget. Count the external cable, any jumper leads, connectors and PCB path. Microchip AN1718 gives the 10 cm limit from the mixing segment to the MDI connector. The project’s budget also includes the PCB path to the PHY, where AN6174 defines the layout stub. [AN1718](https://www.microchip.com/en-us/application-notes/an1718) · [AN6174 layout recommendations](https://onlinedocs.microchip.com/oxy/GUID-2DCA3E6A-13AB-4E10-B0FD-03E552AD0268-en-US-2/GUID-8CD90805-8F20-43A4-A6DF-B93459F8B2A1.html)
+
+| Drop connection | Longest PCB copper path to U1 | External drop cable target |
+| --- | ---: | ---: |
+| External T-junction to J3, main board only | 14.7 mm | ≤80 mm |
+| External T-junction to J4, addon attached | 53.8 mm | ≤40 mm |
+| J4/J5 used as the main-bus in/out connection | 35.0 mm from the J12 PCB branch | Keep the trunk connections inline |
+
+The cable targets leave a few millimetres for connector and component paths. Check the actual installed path if the addon is separated and reconnected with a jumper. The PCB figures are CAD copper lengths.
+
 R5 provides **100 Ω differential end termination** in series with C12, a 100 nF, 100 V DC-blocking capacitor. Populate R5 only for a physical segment end. The single-resistor implementation is a simplified differential termination. AN1718 describes split termination and common-mode options for systems that require them. [Microchip AN1718](https://www.microchip.com/en-us/application-notes/an1718)
 
 The connector ESD suppressors D1/D2 are rated for 50 V DC, above the stated 24 V bus voltage. Keep the maximum steady bus voltage, including supply tolerance, below that rating. The bus and output terminals are not surge-protected power inputs; validate the injector, cable, transients, and ESD protection for the actual installation. The interface itself remains powered from the host header. The discrete inductor extraction branch is application-specific and needs bench validation for data integrity, heating, and output voltage before use.

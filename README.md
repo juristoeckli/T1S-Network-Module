@@ -35,7 +35,9 @@ Populated view with representative component models. The optional buck module so
 
 J16 is a 2.54 mm header that exposes the main board’s host supply for bench access. Pin 1 is marked `GND` and pin 2 is marked `3V3`.
 
-## Bus termination
+## Bus wiring and termination
+
+Keep each drop from the main twisted-pair bus to its node within **10 cm**. For this project, budget the distance from the physical T-junction to the LAN8651 pins, including the cable, connectors and PCB traces. Use a short twisted-pair drop. [Microchip AN6174](https://www.microchip.com/en-us/application-notes/an6174)
 
 For a physical T1S segment end, fit **R5 (100 Ω, 1%, 1206)** on the underside. Leave R5 unpopulated for a drop node. C12 blocks steady bus DC from the termination branch.
 
