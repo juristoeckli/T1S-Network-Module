@@ -8,6 +8,8 @@ The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body
 - [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
 
 Connector functions are shown in the schematic's `Function` field. The BOM groups parts by `Value`, `Footprint`, `MPN`, and DNP status. J10–J13 and J16 share one 1×2 header entry. J3–J6 share one Phoenix Contact terminal block entry.
+
+C10/C11 and C12 have separate BOM entries. C10/C11 are soft termination X7S parts in the PHY coupling path. C12 is the X7R part in the termination branch. TDK lists the specified C10/C11 part as not recommended for new designs. Confirm availability and qualify any substitute as a matched pair. A blank MPN elsewhere indicates that the design specifies the value and footprint and leaves vendor selection open. [TDK part status and specifications](https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1608X7S2A104M080AE)
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
 For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the protected raw rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.
@@ -138,10 +140,7 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | L_CMC | Common-mode choke | 4-pad SMD | Optional / tune |
 | R_CM1, R_CM2 | 10 kΩ | 1206 | Optional / tune |
 | R5 / R_TERM | Yageo RC1206FR-07100RL, 100 Ω, 1%, 0.25 W | 1206 | End nodes only; AC-coupled through C12 |
-| J3 | Phoenix Contact 1984617, PT 1,5/2-3,5-H, 2-position 3.5 mm pitch | Through-hole | Fit; confirm enclosure |
-| J4 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S IN on snap-off tab |
-| J5 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Optional T1S THROUGH on snap-off tab |
-| J6 | 2-pin pluggable terminal block | 3.5 mm pitch, low profile | Selects filtered or regulated DC through J15 |
+| J3–J6 | Phoenix Contact 1984617, PT 1,5/2-3,5-H, 2-position 3.5 mm pitch | Through-hole screw terminal | T1S bus, T1S in, T1S through and DC out respectively |
 | J8 | 3-pin female socket for buck module | 2.54 mm lead pitch, through-hole | 1=VIN, 2=GND, 3=VOUT; confirm module pinout and voltage range |
 | J10–J13 | 2-pin male bench headers | 2.54 mm pitch, through-hole | J3–J6 equivalents, respectively |
 | J15 | 3-pin male header and one 2-pin shunt | 2.54 mm pitch, through-hole | 1–2 filtered DC, 2–3 buck output |

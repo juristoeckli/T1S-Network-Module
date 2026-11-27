@@ -160,7 +160,7 @@ u1map = {
     14:'GND',15:None,16:'GND',17:'3V3',18:'GND',19:'GND',20:'GND',21:'CCOMP',22:'GND',23:'GND',24:None,25:'VDDA',26:'RBIAS',
     27:'XTI',28:'XTO',29:'VDDA',30:'PHY_P',31:'PHY_N',32:'GND',33:'GND'
 }
-U1=add_fp('U1','LAN8651B1-E/LMX','ModuleParts','LAN8651_LMX_VQFN-32_5x5mm_EP3.4x3.4mm',11.50,11.80,180,u1map)
+U1=add_fp('U1','LAN8651B MAC-PHY','ModuleParts','LAN8651_LMX_VQFN-32_5x5mm_EP3.4x3.4mm',11.50,11.80,180,u1map)
 
 # Helpers for 2-pad passives and crystal.
 def add_r(ref, value, x, y, net1, net2, footprint='R_0603_1608Metric', rot=0, dnp=False):
@@ -169,17 +169,17 @@ def add_c(ref, value, x, y, net1, net2, footprint='C_0603_1608Metric', rot=0, dn
     return add_fp(ref,value,'Capacitor_SMD',footprint,x,y,rot,{1:net1,2:net2},dnp)
 
 # A matched extraction pair feeds the bridge and protected DC rail.
-L2=add_fp('L2','LPS4018-473MRC 47uH','Inductor_SMD','L_Coilcraft_LPS4018',20.12,48.24,0,{1:'ADDON_P',2:'PWR_AC_P'})
-L3=add_fp('L3','LPS4018-473MRC 47uH','Inductor_SMD','L_Coilcraft_LPS4018',20.12,43.78,0,{1:'ADDON_N',2:'PWR_AC_N'})
-D3=add_fp('D3','CDBHM160L-HF','PowerSplit','Bridge_MBS_4Corner',19.50,54.38,180,
+L2=add_fp('L2','47uH shielded','Inductor_SMD','L_Coilcraft_LPS4018',20.12,48.24,0,{1:'ADDON_P',2:'PWR_AC_P'})
+L3=add_fp('L3','47uH shielded','Inductor_SMD','L_Coilcraft_LPS4018',20.12,43.78,0,{1:'ADDON_N',2:'PWR_AC_N'})
+D3=add_fp('D3','Schottky bridge 60V 1A','PowerSplit','Bridge_MBS_4Corner',19.50,54.38,180,
           {'N':'PWR_OUT_N','P':'RECT_P','A':'PWR_AC_N','B':'PWR_AC_P'})
 C13=add_c('C13','1uF 100V X7R',18.60,59.40,'RECT_P','PWR_OUT_N','C_1206_3216Metric',0)
 C14=add_c('C14','10uF 50V',21.00,63.50,'PWR_OUT_P','PWR_OUT_N','C_1210_3225Metric',90)
-D4=add_fp('D4','SMAJ28A','Diode_SMD','D_SMA',20.00,54.55,90,{1:'RECT_P',2:'PWR_OUT_N'})
-D5=add_fp('D5','SMAJ28A','Diode_SMD','D_SMA',6.00,66.80,90,{1:'PWR_OUT_P',2:'PWR_OUT_N'})
+D4=add_fp('D4','28V TVS','Diode_SMD','D_SMA',20.00,54.55,90,{1:'RECT_P',2:'PWR_OUT_N'})
+D5=add_fp('D5','28V TVS','Diode_SMD','D_SMA',6.00,66.80,90,{1:'PWR_OUT_P',2:'PWR_OUT_N'})
 for part in (C13,C14,D4,D5):
     part.Flip(part.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-U2=add_fp('U2','TPS26624DRCR','Package_SON','VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm',19.53,60.35,0,
+U2=add_fp('U2','TPS26624 eFuse','Package_SON','VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm',19.53,60.35,0,
           {1:'RECT_P',2:'EFUSE_UV',3:'EFUSE_OV',4:None,5:'PWR_OUT_N',6:'PWR_OUT_N',
            7:'EFUSE_ILIM',8:'EFUSE_SLEW',9:None,10:'PWR_OUT_P',11:'PWR_OUT_N'})
 R7=add_r('R7','715k 1%',16.05,59.70,'RECT_P','EFUSE_UV','R_0402_1005Metric')
@@ -189,13 +189,13 @@ R10=add_r('R10','22.1k 1%',22.18,61.20,'EFUSE_ILIM','PWR_OUT_N','R_0402_1005Metr
 C19=add_c('C19','10nF 50V X7R',22.18,59.10,'EFUSE_SLEW','PWR_OUT_N','C_0402_1005Metric',90)
 
 # Reset and SPI pulls.
-add_r('R1','10k',17.00,5.20,'3V3','CS_N')
-add_r('R2','10k',17.00,7.10,'3V3','RESET_N')
-add_r('R3','10k',17.00,9.00,'3V3','IRQ_N')
+add_r('R1','10k 1%',17.00,5.20,'3V3','CS_N')
+add_r('R2','10k 1%',17.00,7.10,'3V3','RESET_N')
+add_r('R3','10k 1%',17.00,9.00,'3V3','IRQ_N')
 R4=add_r('R4','12.4k 1%',5.40,14.60,'RBIAS','GND',rot=180)
 
 # 25 MHz crystal and load caps.
-Y1=add_fp('Y1','ABM8G-25.000MHZ-D4Y-T','Crystal','Crystal_SMD_3225-4Pin_3.2x2.5mm',8.65,17.55,270,{1:'XTI',2:'GND',3:'XTO',4:'GND'})
+Y1=add_fp('Y1','25MHz CL 10pF','Crystal','Crystal_SMD_3225-4Pin_3.2x2.5mm',8.65,17.55,270,{1:'XTI',2:'GND',3:'XTO',4:'GND'})
 C1=add_c('C1','12pF 50V C0G',5.80,16.15,'XTI','GND','C_0402_1005Metric',180)
 C2=add_c('C2','12pF 50V C0G',9.50,20.65,'XTO','GND','C_0402_1005Metric',270)
 
@@ -221,14 +221,14 @@ local_bypass = (
 )
 
 # Flow-through bus interface and a DC-blocked, population-only termination.
-C10=add_c('C10','100nF 100V',12.35,17.10,'PHY_P','PAIR_P','C_0603_1608Metric',270)
-C11=add_c('C11','100nF 100V',13.91,17.10,'PHY_N','PAIR_N','C_0603_1608Metric',270)
-L1=add_fp('L1','ACT1210D-131-2P-TL00','Filter','CMC_TDK_ACT1210D_3.2x2.5mm',13.13,20.65,90,
+C10=add_c('C10','100nF 100V X7S',12.35,17.10,'PHY_P','PAIR_P','C_0603_1608Metric',270)
+C11=add_c('C11','100nF 100V X7S',13.91,17.10,'PHY_N','PAIR_N','C_0603_1608Metric',270)
+L1=add_fp('L1','10BASE-T1S choke','Filter','CMC_TDK_ACT1210D_3.2x2.5mm',13.13,20.65,90,
           {1:'T1S_P',2:'T1S_N',3:'PAIR_N',4:'PAIR_P'})
-D1=add_fp('D1','EZA-EG3W11AV','Diode_SMD','D_0603_1608Metric',9.8425,23.45,180,{1:'T1S_P',2:'GND'})
-D2=add_fp('D2','EZA-EG3W11AV','Diode_SMD','D_0603_1608Metric',13.1575,23.45,0,{1:'T1S_N',2:'GND'})
+D1=add_fp('D1','ESD suppressor 50V','Diode_SMD','D_0603_1608Metric',9.8425,23.45,180,{1:'T1S_P',2:'GND'})
+D2=add_fp('D2','ESD suppressor 50V','Diode_SMD','D_0603_1608Metric',13.1575,23.45,0,{1:'T1S_N',2:'GND'})
 R5=add_r('R5','100R 1% 0.25W',13.60,28.70,'TERM_RES','T1S_N','R_1206_3216Metric',dnp=True)
-C12=add_c('C12','100nF 100V',9.35,28.70,'T1S_P','TERM_RES','C_0603_1608Metric')
+C12=add_c('C12','100nF 100V X7R',9.35,28.70,'T1S_P','TERM_RES','C_0603_1608Metric')
 for part in (R5,C12):
     part.Flip(part.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 

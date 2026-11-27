@@ -18,7 +18,11 @@ PHY_PINS.update({str(pin): g(26, dy) for pin, dy in [
     (30, -18), (31, -6), (27, 3), (28, 7), (26, 13), (21, 17)]})
 PHY_GROUND = (2, 3, 5, 14, 16, 18, 19, 20, 22, 23, 32, 33)
 PHY_PINS.update({str(pin): g(-22 + 4 * i, 30) for i, pin in enumerate(PHY_GROUND)})
-VERTICAL = {"C13", "C14", "D4", "D5"}
+VERTICAL = {"C1", "C2", "C3", "R4", "C13", "C14", "D4", "D5", "R10", "C19"}
+CRYSTAL_PINS = {
+    "1": (-5.08, 0, 0, 3.175), "3": (5.08, 0, 180, 3.175),
+    "2": (-2.54, -6.35, 90, 3.56), "4": (2.54, -6.35, 90, 3.56),
+}
 CONNECTOR_FUNCTIONS = {
     "J1": "ESP32 host", "J2": "ESP32 host",
     "J3": "T1S bus", "J4": "T1S in", "J5": "T1S through", "J6": "DC out",
@@ -26,7 +30,19 @@ CONNECTOR_FUNCTIONS = {
     "J12": "J5 link / test", "J13": "J6 test", "J15": "DC output select",
     "J16": "Host 3.3 V access",
 }
-PART_NUMBERS = {"FB1": "742792641", **{ref: "1984617" for ref in ("J3", "J4", "J5", "J6")}}
+# The procurement identifiers below come from the joined board's hardware notes.
+PART_NUMBERS = {
+    "C10": "C1608X7S2A104M080AE", "C11": "C1608X7S2A104M080AE",
+    "C12": "GRM188R72A104MA35D",
+    "D1": "EZAEG3W11AV", "D2": "EZAEG3W11AV", "D3": "CDBHM160L-HF",
+    "D4": "SMAJ28A", "D5": "SMAJ28A", "FB1": "742792641",
+    **dict.fromkeys(("J3", "J4", "J5", "J6"), "1984617"),
+    "L1": "ACT1210D-131-2P-TL00",
+    "L2": "LPS4018-473MRC", "L3": "LPS4018-473MRC",
+    **dict.fromkeys(("R1", "R2", "R3"), "RC0603FR-0710KL"),
+    "R4": "RC0603FR-0712K4L", "R5": "RC1206FR-07100RL",
+    "U1": "LAN8651B1-E/LMX", "U2": "TPS26624DRCR", "Y1": "ABM8G-25.000MHZ-D4Y-T",
+}
 
 ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "J1": (49, 49), "J2": (49, 72), "J16": (49, 92),
@@ -35,8 +51,8 @@ ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "L1": (181, 51), "J3": (232, 51), "J10": (231, 102),
     "D1": (211, 71), "D2": (211, 82),
     "C12": (169, 105), "R5": (193, 105),
-    "Y1": (102, 139), "C1": (80, 150), "C2": (124, 135),
-    "R4": (169, 139), "C3": (210, 139),
+    "Y1": (146, 135), "C1": (121, 144), "C2": (182, 144),
+    "R4": (175, 85), "C3": (151, 90),
     "C4": (85, 181), "FB1": (132, 181), "C7": (172, 181),
     "C5": (45, 218), "C6": (45, 230), "C15": (96, 218), "C16": (96, 230),
     "C8": (147, 218), "C9": (147, 230), "C17": (198, 218), "C18": (198, 230),
@@ -45,7 +61,7 @@ ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "D4": (361, 112), "C13": (343, 112), "U2": (390, 94),
     "D5": (421, 112), "C14": (440, 112),
     "R7": (309, 153), "R8": (335, 153), "R9": (361, 153),
-    "R10": (399, 153), "C19": (427, 164),
+    "R10": (403, 115), "C19": (415, 128),
     "J8": (306, 205), "J15": (370, 205), "J6": (432, 201), "J13": (432, 225),
 }.items()}
 
@@ -53,7 +69,7 @@ SECTIONS = [
     ("HOST INTERFACE", 18, 33, 68, 147),
     ("LAN8651B MAC-PHY", 76, 33, 139, 117),
     ("10BASE-T1S LINE INTERFACE", 143, 33, 246, 117),
-    ("25 MHz REFERENCE, RBIAS AND CCOMP", 76, 123, 246, 159),
+    ("25 MHz CRYSTAL AND LOAD CAPACITORS", 76, 123, 246, 159),
     ("3.3 V SUPPLY AND LOCAL BYPASS", 18, 165, 246, 243),
     ("BUS TRUNK AND BENCH HEADERS", 263, 33, 447, 77),
     ("POWER EXTRACTION AND PROTECTION", 263, 82, 453, 136),
@@ -129,10 +145,26 @@ def connect(pins, path, link, label, junction):
         label(pins["J3", port][0], *dot, 0)
     link(("C12", "2"), ("R5", "1"), name=False)
     label(pins["R5", "1"][0], *g(181, 105), 0)
-    link(("Y1", "1"), ("C1", "1"), g(69, 0)[0], name=False)
-    label("XTI", *g(69, 150), 180)
-    link(("Y1", "3"), ("C2", "1"), g(113, 0)[0], name=False)
-    label("XTO", *g(113, 135), 0)
+    for pin, ref, x, y, net in [("26", "R4", 175, 76, "RBIAS"),
+                               ("21", "C3", 151, 80, "CCOMP")]:
+        path(("U1", pin), g(x, y), (ref, "1"))
+        label(net, g(141, 0)[0], g(0, y)[1], 0)
+        end = g(x, 94 if ref == "R4" else 101)
+        path((ref, "2"), end)
+        label("GND", *end, 0)
+
+    for pin, ref, x, far_x in [("1", "C1", 121, 108), ("3", "C2", 182, 193)]:
+        tap = g(x, 135)
+        end = g(far_x, 135)
+        path(("Y1", pin), tap, end)
+        path(tap, (ref, "1"))
+        junction(*tap)
+        net = pins["Y1", pin][0]
+        label(net, *end, 180 if pin == "1" else 0)
+        path((ref, "2"), g(x, 153))
+        label("GND", *g(x, 153), 0)
+    path(("Y1", "2"), g(144, 150), g(148, 150), ("Y1", "4"))
+    label("GND", *g(144, 150), 0)
 
     for refs, x in [(("C5", "C6"), 45), (("C15", "C16"), 96),
                     (("C8", "C9"), 147), (("C17", "C18"), 198)]:
@@ -169,6 +201,16 @@ def connect(pins, path, link, label, junction):
         junction(*g(x, 89))
     label("PWR_OUT_P", *g(449, 89), 0)
     rail([("U2", "5"), ("U2", "6")], 373, 180)
+    for pin, ref, x, end_y in [("7", "R10", 403, 123), ("8", "C19", 415, 136)]:
+        key = "U2", pin
+        corner = g(x, 0)[0], pins[key][1][1]
+        path(key, corner, (ref, "1"))
+        # Keep the routed PCB's net name on the connected branch.
+        label_at = g(x, 106) if pin == "7" else (g(403, 0)[0], corner[1])
+        label(pins[key][0], *label_at, 0)
+        end = g(x, end_y)
+        path((ref, "2"), end)
+        label("PWR_OUT_N", *end, 0)
     for a, b, x in [("R7", "R8", 322), ("R8", "R9", 348)]:
         link((a, "2"), (b, "1"), name=False)
         label(pins[a, "2"][0], *g(x, 153), 0)

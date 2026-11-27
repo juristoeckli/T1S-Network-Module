@@ -331,7 +331,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF 100V"
+		(property "Value" "100nF 100V X7S"
 			(at 0 1.43 270)
 			(layer "F.Fab")
 			(uuid "c43fac8a-9e92-4276-b288-0413ad7b3cc0")
@@ -586,7 +586,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k 1%"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "0cd633b3-1d04-4c73-a882-083e6f07ff67")
@@ -780,7 +780,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k 1%"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "a002bf69-078d-4e48-84a1-f7581c63f58d")
@@ -1821,7 +1821,7 @@
 				)
 			)
 		)
-		(property "Value" "LPS4018-473MRC 47uH"
+		(property "Value" "47uH shielded"
 			(at 0 3 0)
 			(layer "F.Fab")
 			(uuid "bc56f2e8-1138-4a48-b1ac-a2b17695b008")
@@ -2820,7 +2820,7 @@
 				)
 			)
 		)
-		(property "Value" "ACT1210D-131-2P-TL00"
+		(property "Value" "10BASE-T1S choke"
 			(at 0 1.8 90)
 			(layer "F.Fab")
 			(uuid "5e8d0fc3-b260-47a4-8e49-85e6e2cbb2c0")
@@ -2966,7 +2966,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF 100V"
+		(property "Value" "100nF 100V X7S"
 			(at 0 1.43 270)
 			(layer "F.Fab")
 			(uuid "70c5d329-209c-4da2-acd8-e9295114bca7")
@@ -3476,7 +3476,7 @@
 				)
 			)
 		)
-		(property "Value" "ABM8G-25.000MHZ-D4Y-T"
+		(property "Value" "25MHz CL 10pF"
 			(at 0 2.45 270)
 			(layer "F.Fab")
 			(uuid "94bb1a79-ea10-4198-ae1d-46713277f751")
@@ -3940,7 +3940,7 @@
 				)
 			)
 		)
-		(property "Value" "LAN8651B1-E/LMX"
+		(property "Value" "LAN8651B MAC-PHY"
 			(at 0 3.83 180)
 			(layer "F.Fab")
 			(uuid "287140bd-0afa-4fd7-b514-2b249a5d30d6")
@@ -4655,7 +4655,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k 1%"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "a7264cae-079e-4054-b203-0355db053646")
@@ -6211,7 +6211,7 @@
 				)
 			)
 		)
-		(property "Value" "EZA-EG3W11AV"
+		(property "Value" "ESD suppressor 50V"
 			(at 0 1.43 180)
 			(layer "F.Fab")
 			(uuid "a1430f6a-e5c3-4880-9db4-fa045eec266b")
@@ -6925,7 +6925,7 @@
 				)
 			)
 		)
-		(property "Value" "CDBHM160L-HF"
+		(property "Value" "Schottky bridge 60V 1A"
 			(at 0 4.2 180)
 			(layer "F.Fab")
 			(uuid "079c4304-641a-40ca-9a53-421b139ea14d")
@@ -7031,7 +7031,7 @@
 				)
 			)
 		)
-		(property "Value" "LPS4018-473MRC 47uH"
+		(property "Value" "47uH shielded"
 			(at 0 3 0)
 			(layer "F.Fab")
 			(uuid "9215f46a-7389-4535-92ce-2ebdd00d317b")
@@ -7335,7 +7335,7 @@
 				)
 			)
 		)
-		(property "Value" "EZA-EG3W11AV"
+		(property "Value" "ESD suppressor 50V"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "7057e9c0-f96c-48ed-88f7-521bf9ca1ef7")
@@ -8244,7 +8244,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS26624DRCR"
+		(property "Value" "TPS26624 eFuse"
 			(at 0 3 0)
 			(layer "F.Fab")
 			(uuid "53f6bcfd-f6d9-4950-9db2-b591ecde7759")
@@ -9795,7 +9795,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SMAJ28A"
+		(property "Value" "28V TVS"
 			(at 0 -2.6 90)
 			(layer "B.Fab")
 			(uuid "dd6891eb-a256-4223-b4cf-c3e43e91b115")
@@ -11945,7 +11945,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100nF 100V"
+		(property "Value" "100nF 100V X7R"
 			(at 0 -1.43 180)
 			(layer "B.Fab")
 			(uuid "25e6176b-1734-4813-bc42-f47f83c4acae")
@@ -12431,7 +12431,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SMAJ28A"
+		(property "Value" "28V TVS"
 			(at 0 -2.6 90)
 			(layer "B.Fab")
 			(uuid "1660ab15-d8fc-4ddb-8424-8eb68972985a")

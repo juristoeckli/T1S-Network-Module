@@ -142,7 +142,18 @@ def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
     return symbol_definition(lib_id, ref, value, graphic, pins, style)
 
 
-def crystal_symbol(lib_id: str, ground_case: bool) -> str:
+def crystal_symbol(lib_id: str, ground_case: bool, functional: bool = False) -> str:
+    if functional:
+        graphic = """(rectangle (start -1.016 -1.905) (end 1.016 1.905)
+          (stroke (width 0.254) (type default)) (fill (type none)))"""
+        for x in (-1.905, 1.905):
+            graphic += f"""(polyline (pts (xy {x} -2.16) (xy {x} 2.16))
+              (stroke (width 0.254) (type default)) (fill (type none)))"""
+        graphic += """(polyline (pts (xy -2.54 -2.79) (xy 2.54 -2.79))
+          (stroke (width 0.254) (type default)) (fill (type none)))"""
+        pins = [pin_block(number, "~", x, y, angle, length=length)
+                for number, (x, y, angle, length) in layout.CRYSTAL_PINS.items()]
+        return symbol_definition(lib_id, "Y", "Crystal", graphic, pins, "crystal")
     graphic = '''(rectangle (start -1.524 -3.81) (end 1.524 3.81)
       (stroke (width 0) (type default)) (fill (type background)))'''
     pins = [
@@ -367,7 +378,7 @@ def main() -> None:
         two_pin_symbol(ids["C"], "C", "Capacitor", "capacitor"),
         two_pin_symbol(ids["FB"], "FB", "Ferrite bead", "ferrite"),
         two_pin_symbol(ids["D"], "D", "Bidirectional ESD suppressor", "esd_symmetric"),
-        crystal_symbol(ids["Y"], ground_case=sidecar),
+        crystal_symbol(ids["Y"], ground_case=sidecar, functional=protected_addon),
         cmc_symbol(ids["CMC"], cmc_pins),
         connector_symbol(ids["J6"], "J", "1x06 connector", 6, top_down=protected_addon),
         connector_symbol(ids["J3"], "J", "1x03 connector", 3, top_down=protected_addon),
@@ -507,6 +518,9 @@ def main() -> None:
             if protected_addon:
                 pin_locals = {number: (x, -y) for number, (x, y) in pin_locals.items()}
             left_nums = set(pin_locals)
+        elif kind == "Y" and protected_addon:
+            pin_locals = {pin: (x, y) for pin, (x, y, _, _) in layout.CRYSTAL_PINS.items()}
+            left_nums = {"1"}
         elif kind == "Y":
             pin_locals = {"1": (-5.08, -2.54), "2": (-5.08, 2.54), "3": (5.08, 2.54), "4": (5.08, -2.54)}
             left_nums = {"1", "2"}
