@@ -43,9 +43,9 @@ def font(size: float = 1.27) -> str:
 
 
 def property_block(name: str, value: str, x: float, y: float, hidden: bool = False,
-                   angle: int = 0, left: bool = False) -> str:
+                   angle: int = 0, alignment: str = "") -> str:
     hide = " (hide yes)" if hidden else ""
-    justify = " (justify left)" if left else ""
+    justify = f" (justify {alignment})" if alignment else ""
     return f'''(property {q(name)} {q(value)}
   (at {x:.4f} {y:.4f} {angle})
   (effects (font (size 1.27 1.27)){justify}{hide})
@@ -276,13 +276,14 @@ def instance(lib_id: str, ref: str, value: str, footprint: str,
     val_y = y - body - 2.54 if field_side == "above" else y + body + 6.35
     if power_value_y is not None:
         val_y = y + power_value_y
-    prop_x = x + 4.45 if angle else x
+    prop_x = x + (-4.45 if field_side == "left" else 4.45) if angle else x
+    alignment = ("right" if field_side == "left" else "left") if angle else ""
     props = [
         property_block("Reference", ref, prop_x, y - 1.27 if angle else ref_y,
-                       ref.startswith("#"), 90 if angle else 0, bool(angle)),
+                       ref.startswith("#"), 90 if angle else 0, alignment),
         property_block("Value", value, prop_x, y + 1.27 if angle else val_y,
                        ref.startswith("#") and power_value_y is None,
-                       90 if angle else 0, bool(angle)),
+                       90 if angle else 0, alignment),
         property_block("Footprint", footprint, x, y, True),
         property_block("Datasheet", "~", x, y, True),
         property_block("Description", "", x, y, True),
@@ -399,6 +400,8 @@ def main() -> None:
         "7": (10.16, -3.81), "8": (10.16, -1.27), "9": (10.16, 1.27),
         "10": (10.16, 6.35), "11": (0, -10.16),
     }
+    if protected_addon:
+        efuse_pins.update({"5": (-5.08, -10.16), "6": (0, -10.16), "11": (5.08, -10.16)})
     efuse_names = ("IN", "UVLO", "OVP", "SHDN", "RTN", "GND", "ILIM", "dVdT", "FLT", "OUT", "EP")
     if sidecar:
         ids.update({"L": "T1S_Local:Power_Inductor", "BR": "T1S_Local:Schottky_Bridge",
@@ -420,7 +423,8 @@ def main() -> None:
         defs.extend([
             symbol_definition(ids["EF"], "U", "TPS26624",
                 '(rectangle (start -7.62 -7.62) (end 7.62 7.62) (stroke (width 0) (type default)) (fill (type background)))',
-                [pin_block(pin, efuse_names[int(pin) - 1], x, y, 0 if x < 0 else 180 if x else 90,
+                [pin_block(pin, efuse_names[int(pin) - 1], x, y,
+                           90 if y == -10.16 else 0 if x < 0 else 180,
                            "power_in" if pin in ("1", "5", "6", "11") else "power_out" if pin == "10" else "passive")
                  for pin, (x, y) in efuse_pins.items()]),
             two_pin_symbol(ids["TVS"], "D", "TVS", "tvs"),
@@ -491,6 +495,8 @@ def main() -> None:
         else: raise ValueError(f"No schematic symbol mapping for {ref}")
         footprint_id = fp.GetFPIDAsString()
         field_side = "below" if ref in ("U1", "L1") and sidecar and not protected_addon else "above"
+        if protected_addon and ref == "R7":
+            field_side = "left"
         body_height = 7.62 if protected_addon and ref == "D3" else None
         if protected_addon and ref == "J8":
             body_height = 8.89

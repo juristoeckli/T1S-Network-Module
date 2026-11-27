@@ -18,7 +18,7 @@ PHY_PINS.update({str(pin): g(26, dy) for pin, dy in [
     (30, -18), (31, -6), (27, 3), (28, 7), (26, 13), (21, 17)]})
 PHY_GROUND = (2, 3, 5, 14, 16, 18, 19, 20, 22, 23, 32, 33)
 PHY_PINS.update({str(pin): g(-22 + 4 * i, 30) for i, pin in enumerate(PHY_GROUND)})
-VERTICAL = {"C1", "C2", "C3", "R4", "C13", "C14", "D4", "D5", "R10", "C19"}
+VERTICAL = {"C1", "C2", "C3", "R4", "C13", "C14", "D4", "D5", "R7", "R8", "R9", "R10", "C19"}
 CRYSTAL_PINS = {
     "1": (-5.08, 0, 0, 3.175), "3": (5.08, 0, 180, 3.175),
     "2": (-2.54, -6.35, 90, 3.56), "4": (2.54, -6.35, 90, 3.56),
@@ -58,9 +58,9 @@ ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "C8": (147, 218), "C9": (147, 230), "C17": (198, 218), "C18": (198, 230),
     "J4": (293, 44), "J5": (348, 44), "J11": (293, 65), "J12": (348, 65),
     "L2": (300, 89), "L3": (300, 99), "D3": (323, 94),
-    "D4": (361, 112), "C13": (343, 112), "U2": (390, 94),
+    "D4": (354, 112), "C13": (338, 112), "U2": (390, 94),
     "D5": (421, 112), "C14": (440, 112),
-    "R7": (309, 153), "R8": (335, 153), "R9": (361, 153),
+    "R7": (369, 96), "R8": (369, 109), "R9": (369, 123),
     "R10": (403, 115), "C19": (415, 128),
     "J8": (306, 205), "J15": (370, 205), "J6": (432, 201), "J13": (432, 225),
 }.items()}
@@ -73,7 +73,6 @@ SECTIONS = [
     ("3.3 V SUPPLY AND LOCAL BYPASS", 18, 165, 246, 243),
     ("BUS TRUNK AND BENCH HEADERS", 263, 33, 447, 77),
     ("POWER EXTRACTION AND PROTECTION", 263, 82, 453, 136),
-    ("EFUSE THRESHOLDS AND TIMING", 263, 141, 447, 172),
     ("DC OUTPUT SELECTION", 263, 180, 447, 243),
 ]
 
@@ -190,17 +189,36 @@ def connect(pins, path, link, label, junction):
         path((ref, "2"), end)
         label("PWR_OUT_N", *end, 0)
 
-    path(("D3", "P"), g(343, 89), g(361, 89), ("U2", "1"))
-    for ref, x in [("C13", 343), ("D4", 361)]:
+    path(("D3", "P"), g(338, 89), g(354, 89), g(369, 89), ("U2", "1"))
+    for ref, x in [("C13", 338), ("D4", 354)]:
         shunt(ref, x)
         junction(*g(x, 89))
-    label("/RECT_P", *g(349, 89), 0)
+    label("/RECT_P", *g(342, 89), 0)
+    path(g(369, 89), ("R7", "1"))
+    junction(*g(369, 89))
+    for upper, lower, pin, tap_row, bend_x in [
+        ("R7", "R8", "2", 102, 377),
+        ("R8", "R9", "3", 116, 380),
+    ]:
+        tap = g(369, tap_row)
+        chip_pin = "U2", pin
+        path((upper, "2"), tap, (lower, "1"))
+        path(tap, g(bend_x, tap_row), (g(bend_x, 0)[0], pins[chip_pin][1][1]), chip_pin)
+        junction(*tap)
+        label(pins[chip_pin][0], *g(370, tap_row), 0)
+    path(("R9", "2"), g(369, 131))
+    label("PWR_OUT_N", *g(369, 131), 0)
     path(("U2", "10"), g(421, 89), g(440, 89), g(449, 89))
     for ref, x in [("D5", 421), ("C14", 440)]:
         shunt(ref, x)
         junction(*g(x, 89))
     label("PWR_OUT_P", *g(449, 89), 0)
-    rail([("U2", "5"), ("U2", "6")], 373, 180)
+    for pin, x in [("5", 386), ("6", 390), ("11", 394)]:
+        path(("U2", pin), g(x, 108))
+    path(g(386, 108), g(390, 108), g(394, 108))
+    path(g(390, 108), g(390, 111))
+    junction(*g(390, 108))
+    label("PWR_OUT_N", *g(390, 111), 0)
     for pin, ref, x, end_y in [("7", "R10", 403, 123), ("8", "C19", 415, 136)]:
         key = "U2", pin
         corner = g(x, 0)[0], pins[key][1][1]
@@ -211,9 +229,6 @@ def connect(pins, path, link, label, junction):
         end = g(x, end_y)
         path((ref, "2"), end)
         label("PWR_OUT_N", *end, 0)
-    for a, b, x in [("R7", "R8", 322), ("R8", "R9", 348)]:
-        link((a, "2"), (b, "1"), name=False)
-        label(pins[a, "2"][0], *g(x, 153), 0)
 
     # Keep the output terminal and its bench header visibly in parallel.
     for ref, rail_positions in [("J8", (291, 297, 278)), ("J15", (354, 340, 326))]:

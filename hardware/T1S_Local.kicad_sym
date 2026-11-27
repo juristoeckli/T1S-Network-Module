@@ -1096,12 +1096,12 @@
   (name "SHDN" (effects (font (size 1.0 1.0))))
   (number "4" (effects (font (size 1.0 1.0))))
 )(pin power_in line
-  (at -10.1600 -3.8100 0)
+  (at -5.0800 -10.1600 90)
   (length 2.5400)
   (name "RTN" (effects (font (size 1.0 1.0))))
   (number "5" (effects (font (size 1.0 1.0))))
 )(pin power_in line
-  (at -10.1600 -6.3500 0)
+  (at 0.0000 -10.1600 90)
   (length 2.5400)
   (name "GND" (effects (font (size 1.0 1.0))))
   (number "6" (effects (font (size 1.0 1.0))))
@@ -1126,7 +1126,7 @@
   (name "OUT" (effects (font (size 1.0 1.0))))
   (number "10" (effects (font (size 1.0 1.0))))
 )(pin power_in line
-  (at 0.0000 -10.1600 90)
+  (at 5.0800 -10.1600 90)
   (length 2.5400)
   (name "EP" (effects (font (size 1.0 1.0))))
   (number "11" (effects (font (size 1.0 1.0))))
