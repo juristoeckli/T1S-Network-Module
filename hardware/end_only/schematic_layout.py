@@ -19,6 +19,14 @@ PHY_PINS.update({str(pin): g(26, dy) for pin, dy in [
 PHY_GROUND = (2, 3, 5, 14, 16, 18, 19, 20, 22, 23, 32, 33)
 PHY_PINS.update({str(pin): g(-22 + 4 * i, 30) for i, pin in enumerate(PHY_GROUND)})
 VERTICAL = {"C13", "C14", "D4", "D5"}
+CONNECTOR_FUNCTIONS = {
+    "J1": "ESP32 host", "J2": "ESP32 host",
+    "J3": "T1S bus", "J4": "T1S in", "J5": "T1S through", "J6": "DC out",
+    "J8": "Buck module socket", "J10": "J3 link / test", "J11": "J4 test",
+    "J12": "J5 link / test", "J13": "J6 test", "J15": "DC output select",
+    "J16": "Host 3.3 V access",
+}
+PART_NUMBERS = {"FB1": "742792641", **{ref: "1984617" for ref in ("J3", "J4", "J5", "J6")}}
 
 ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "J1": (49, 49), "J2": (49, 72), "J16": (49, 92),
@@ -55,7 +63,6 @@ SECTIONS = [
 
 NOTES = [
     ("W5500 Lite socket", 22, 38),
-    ("J16 exposes the host 3.3 V rail", 22, 101),
     ("R5 fitted at a segment end only", 148, 114),
     ("J10 parallels J3", 211, 112),
     ("VDDP pin 7", 33, 211), ("VDDP pin 17", 82, 211),
@@ -89,6 +96,8 @@ def connect(pins, path, link, label, junction):
     pin_stub("J2", "1", 25)
     pin_stub("J16", "1", 33)
     pin_stub("J16", "2", 42)
+    pin_stub("C4", "1", 73)
+    pin_stub("FB1", "1", 119)
     rail([("U1", str(pin)) for pin in (4, 7, 17)], 77, 180)
     rail([("U1", str(pin)) for pin in (25, 29)], 77, 180)
     ground = [("U1", str(number)) for number in PHY_GROUND]

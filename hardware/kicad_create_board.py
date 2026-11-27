@@ -59,28 +59,28 @@ def add_fp(ref, value, lib, name, x, y, rot=0, mapping=None, dnp=False):
 
 # Host header coordinates match the USR-ES1/W5500 Lite 23 x 25 mm interface;
 # the prototype outline is extended to 23 x 35 mm for the T1S hardware.
-J1 = add_fp('J1','HOST 1x6','Connector_PinHeader_2.54mm','PinHeader_1x06_P2.54mm_Vertical',1.34,3.50,0,
+J1 = add_fp('J1','Header 1x06 2.54mm','Connector_PinHeader_2.54mm','PinHeader_1x06_P2.54mm_Vertical',1.34,3.50,0,
             {1:'GND',2:'GND',3:'MOSI',4:'SCLK',5:'CS_N',6:'IRQ_N'})
-J2 = add_fp('J2','HOST 1x6','Connector_PinHeader_2.54mm','PinHeader_1x06_P2.54mm_Vertical',21.66,3.50,0,
+J2 = add_fp('J2','Header 1x06 2.54mm','Connector_PinHeader_2.54mm','PinHeader_1x06_P2.54mm_Vertical',21.66,3.50,0,
             {1:'GND',2:'3V3',3:'3V3',4:None,5:'RESET_N',6:'MISO'})
 t1s_terminal_x = 9.75  # Main-board T1S terminal.
-J3 = add_fp('J3','T1S BUS','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',t1s_terminal_x,31.50,0,
+J3 = add_fp('J3','PT 1,5/2-3,5-H','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',t1s_terminal_x,31.50,0,
             {1:'T1S_P',2:'T1S_N'})
 # Optional snap-off terminal block. IN and THROUGH are parallel bus ports;
 # J15 selects which source appears on the single DC output terminal J6.
-J4 = add_fp('J4','T1S IN','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',9.75,66.00,0,
+J4 = add_fp('J4','PT 1,5/2-3,5-H','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',9.75,66.00,0,
             {1:'ADDON_P',2:'ADDON_N'})
-J5 = add_fp('J5','T1S THROUGH','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',13.25,43.10,180,
+J5 = add_fp('J5','PT 1,5/2-3,5-H','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',13.25,43.10,180,
             {1:'ADDON_P',2:'ADDON_N'})
-J6 = add_fp('J6','DC OUT','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',5.00,51.00,270,
+J6 = add_fp('J6','PT 1,5/2-3,5-H','TerminalBlock_Phoenix','TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal',5.00,51.00,270,
             {1:'DC_OUT',2:'PWR_OUT_N'})
-J8 = add_fp('J8','3-PIN BUCK SOCKET','PowerSplit','Regulator_3Pin_Socket',2.70,64.65,270,
+J8 = add_fp('J8','Socket 1x03 2.54mm','PowerSplit','Regulator_3Pin_Socket',2.70,64.65,270,
             {1:'PWR_OUT_P',2:'PWR_OUT_N',3:'REG_OUT'})
-J15 = add_fp('J15','DC OUTPUT SELECT','Connector_PinHeader_2.54mm',
+J15 = add_fp('J15','Header 1x03 2.54mm','Connector_PinHeader_2.54mm',
              'PinHeader_1x03_P2.54mm_Vertical',15.55,52.25,0,
              {1:'PWR_OUT_P',2:'DC_OUT',3:'REG_OUT'})
 # The host supply planes feed this bench header directly through its pads.
-J16 = add_fp('J16','HOST 3V3 ACCESS','Connector_PinHeader_2.54mm',
+J16 = add_fp('J16','Header 1x02 2.54mm','Connector_PinHeader_2.54mm',
              'PinHeader_1x02_P2.54mm_Vertical',10.23,2.3,90,
              {1:'GND',2:'3V3'})
 
@@ -93,7 +93,7 @@ for ref, terminal, x, y, rotation, pair in (
     ('J13', 'J6', 10.65, 52.25, 0, ('DC_OUT', 'PWR_OUT_N')),
 ):
     bench_headers[terminal] = add_fp(
-        ref, f'{terminal} TEST', 'Connector_PinHeader_2.54mm',
+        ref, 'Header 1x02 2.54mm', 'Connector_PinHeader_2.54mm',
         'PinHeader_1x02_P2.54mm_Vertical', x, y, rotation,
         {1: pair[0], 2: pair[1]})
 J10 = bench_headers['J3']
@@ -204,7 +204,7 @@ add_c('C3','4.7uF 16V X7R',6.80,12.10,'CCOMP','GND','C_0805_2012Metric',90)
 add_c('C4','10uF 16V X7R',16.50,16.50,'3V3','GND','C_0805_2012Metric')
 C7=add_c('C7','10uF 16V X7R',16.65,8.80,'VDDA','GND','C_0805_2012Metric')
 C7.Flip(C7.GetPosition(),pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-FB=add_fp('FB1','742792641 300R@100MHz','Inductor_SMD','L_0603_1608Metric',19.00,15.50,90,{1:'3V3',2:'VDDA'})
+FB=add_fp('FB1','300R @ 100MHz','Inductor_SMD','L_0603_1608Metric',19.00,15.50,90,{1:'3V3',2:'VDDA'})
 FB.Flip(FB.GetPosition(),pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 
 # Each row gives the PHY supply pin, its escape via, and the two local

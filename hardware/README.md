@@ -6,6 +6,8 @@ The joined 23 × 71 mm board uses four copper layers. The 23 × 33 mm addon body
 
 - [Editable KiCad project](T1S_W5500_Lite.kicad_pro) · [schematic](T1S_W5500_Lite.kicad_sch) · [visual schematic](kicad/T1S_W5500_Lite.svg)
 - [Bare PCB Gerber and drill ZIP](T1S_W5500_Lite_bare_PCB.zip), [CAD bill of materials](bom.csv), and [placement data](assembly/positions.csv)
+
+Connector functions are shown in the schematic's `Function` field. The BOM groups parts by `Value`, `Footprint`, `MPN`, and DNP status. J10–J13 and J16 share one 1×2 header entry. J3–J6 share one Phoenix Contact terminal block entry.
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
 For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the protected raw rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.

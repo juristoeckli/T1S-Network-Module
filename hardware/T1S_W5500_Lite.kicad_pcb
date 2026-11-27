@@ -974,7 +974,7 @@
 				)
 			)
 		)
-		(property "Value" "T1S IN"
+		(property "Value" "PT 1,5/2-3,5-H"
 			(at 1.75 5.62 0)
 			(layer "F.Fab")
 			(uuid "5c986b6e-a71c-4ae7-ab05-be62dcdd819a")
@@ -1325,7 +1325,7 @@
 				)
 			)
 		)
-		(property "Value" "3-PIN BUCK SOCKET"
+		(property "Value" "Socket 1x03 2.54mm"
 			(at 0 3 270)
 			(layer "F.Fab")
 			(uuid "b285e909-339e-4355-8d4e-c1950be665d8")
@@ -1470,7 +1470,7 @@
 				)
 			)
 		)
-		(property "Value" "DC OUT"
+		(property "Value" "PT 1,5/2-3,5-H"
 			(at 1.75 5.62 270)
 			(layer "F.Fab")
 			(uuid "ec53f4ca-8298-4e06-bc9a-e4c6b5a9d2c7")
@@ -2574,7 +2574,7 @@
 				)
 			)
 		)
-		(property "Value" "J3 TEST"
+		(property "Value" "Header 1x02 2.54mm"
 			(at 0 4.92 90)
 			(layer "F.Fab")
 			(uuid "52c4100a-9a91-44d5-9ee4-c5f316af02b8")
@@ -3221,7 +3221,7 @@
 				)
 			)
 		)
-		(property "Value" "DC OUTPUT SELECT"
+		(property "Value" "Header 1x03 2.54mm"
 			(at 0 7.46 0)
 			(layer "F.Fab")
 			(uuid "73f46c49-3538-4d65-ad99-386a7e7d4174")
@@ -3694,7 +3694,7 @@
 				)
 			)
 		)
-		(property "Value" "J4 TEST"
+		(property "Value" "Header 1x02 2.54mm"
 			(at 0 4.92 90)
 			(layer "F.Fab")
 			(uuid "a9ec9566-3c78-487a-ac27-c2e3a2619611")
@@ -5104,7 +5104,7 @@
 				)
 			)
 		)
-		(property "Value" "J6 TEST"
+		(property "Value" "Header 1x02 2.54mm"
 			(at 0 4.92 0)
 			(layer "F.Fab")
 			(uuid "cee42e04-2a50-4c05-87f0-60e69369be58")
@@ -5860,7 +5860,7 @@
 				)
 			)
 		)
-		(property "Value" "T1S THROUGH"
+		(property "Value" "PT 1,5/2-3,5-H"
 			(at 1.75 5.62 180)
 			(layer "F.Fab")
 			(uuid "b5e33bdb-0c00-4778-9bd3-ed883b064877")
@@ -6425,7 +6425,7 @@
 				)
 			)
 		)
-		(property "Value" "J5 TEST"
+		(property "Value" "Header 1x02 2.54mm"
 			(at 0 4.92 90)
 			(layer "F.Fab")
 			(uuid "7afdbb10-7a70-4508-88b5-a1ce315e28a3")
@@ -7610,7 +7610,7 @@
 				)
 			)
 		)
-		(property "Value" "HOST 3V3 ACCESS"
+		(property "Value" "Header 1x02 2.54mm"
 			(at 0 4.92 90)
 			(layer "F.Fab")
 			(uuid "fb3d4a23-fd92-455d-b49b-6a5db4c21b91")
@@ -8647,7 +8647,7 @@
 				)
 			)
 		)
-		(property "Value" "T1S BUS"
+		(property "Value" "PT 1,5/2-3,5-H"
 			(at 1.75 5.62 0)
 			(layer "F.Fab")
 			(uuid "d0a429b8-6d36-4c4e-8c80-3da3f90c9531")
@@ -10464,7 +10464,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "HOST 1x6"
+		(property "Value" "Header 1x06 2.54mm"
 			(at 0 -15.08 0)
 			(layer "B.Fab")
 			(uuid "3b1c11cc-bc1f-462e-a530-71f446bf647c")
@@ -10751,7 +10751,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "742792641 300R@100MHz"
+		(property "Value" "300R @ 100MHz"
 			(at 0 -1.43 90)
 			(layer "B.Fab")
 			(uuid "09ee0a57-2edc-4963-8aab-95b17499bc14")
@@ -12144,7 +12144,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "HOST 1x6"
+		(property "Value" "Header 1x06 2.54mm"
 			(at 0 -15.08 0)
 			(layer "B.Fab")
 			(uuid "c5fda34b-1ba8-4488-9d30-2163b09c8e7f")

@@ -107,9 +107,12 @@ def connector_symbol(lib_id: str, ref: str, value: str, count: int,
 
 
 def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
-    if style == "resistor":
+    if style in ("resistor", "ferrite"):
         graphic = '''(rectangle (start -1.27 -0.762) (end 1.27 0.762)
           (stroke (width 0) (type default)) (fill (type background)))'''
+        if style == "ferrite":
+            graphic += '''(polyline (pts (xy -0.508 -1.27) (xy 0.508 1.27))
+              (stroke (width 0.254) (type default)) (fill (type none)))'''
     elif style == "capacitor":
         graphic = '''(polyline (pts (xy -0.635 -1.27) (xy -0.635 1.27))
           (stroke (width 0.508) (type default)) (fill (type none)))
@@ -250,7 +253,7 @@ def instance(lib_id: str, ref: str, value: str, footprint: str,
              anchor: tuple[float, float], pin_numbers: list[str],
              field_side: str = "above", dnp: bool = False,
              body_height: float | None = None, angle: int = 0,
-             power_value_y: float | None = None) -> str:
+             power_value_y: float | None = None, function: str = "", mpn: str = "") -> str:
     x, y = anchor
     body = {"U1": 20.32, "U2": 7.62, "L1": 8.89, "Y1": 3.81, "D3": 3.81,
             "L2": 2.54, "L3": 2.54, "FB1": 2.54}.get(ref, 0)
@@ -273,6 +276,10 @@ def instance(lib_id: str, ref: str, value: str, footprint: str,
         property_block("Datasheet", "~", x, y, True),
         property_block("Description", "", x, y, True),
     ]
+    if function:
+        props.append(property_block("Function", function, x, y + body + 3.81))
+    if mpn:
+        props.append(property_block("MPN", mpn, x, y, True))
     pin_refs = "".join(f'(pin {q(n)} (uuid {q(uid())}))' for n in pin_numbers)
     return f'''(symbol
   (lib_id {q(lib_id)})
@@ -479,7 +486,9 @@ def main() -> None:
         placed.append(instance(lib_id, ref, value, footprint_id, anchors[ref], pin_numbers,
                                field_side=field_side, dnp=fp.IsDNP(),
                                body_height=body_height,
-                               angle=270 if protected_addon and ref in layout.VERTICAL else 0))
+                               angle=270 if protected_addon and ref in layout.VERTICAL else 0,
+                               function=layout.CONNECTOR_FUNCTIONS.get(ref, "") if protected_addon else "",
+                               mpn=layout.PART_NUMBERS.get(ref, "") if protected_addon else ""))
 
         # Schematic placement is independent of the board orientation.
         if kind == "LAN8651" and protected_addon:
