@@ -18,7 +18,11 @@ PHY_PINS.update({str(pin): g(26, dy) for pin, dy in [
     (30, -18), (31, -6), (27, 3), (28, 7), (26, 13), (21, 17)]})
 PHY_GROUND = (2, 3, 5, 14, 16, 18, 19, 20, 22, 23, 32, 33)
 PHY_PINS.update({str(pin): g(-22 + 4 * i, 30) for i, pin in enumerate(PHY_GROUND)})
-VERTICAL = {"C1", "C2", "C3", "R4", "C13", "C14", "D4", "D5", "R7", "R8", "R9", "R10", "C19"}
+VERTICAL = {
+    "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9",
+    "C13", "C14", "C15", "C16", "C17", "C18", "C19",
+    "D4", "D5", "R4", "R7", "R8", "R9", "R10",
+}
 CRYSTAL_PINS = {
     "1": (-5.08, 0, 0, 3.175), "3": (5.08, 0, 180, 3.175),
     "2": (-2.54, -6.35, 90, 3.56), "4": (2.54, -6.35, 90, 3.56),
@@ -53,9 +57,9 @@ ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "C12": (169, 105), "R5": (193, 105),
     "Y1": (146, 135), "C1": (121, 144), "C2": (182, 144),
     "R4": (175, 85), "C3": (151, 90),
-    "C4": (85, 181), "FB1": (132, 181), "C7": (172, 181),
-    "C5": (45, 218), "C6": (45, 230), "C15": (96, 218), "C16": (96, 230),
-    "C8": (147, 218), "C9": (147, 230), "C17": (198, 218), "C18": (198, 230),
+    "C4": (85, 187), "FB1": (132, 177), "C7": (172, 187),
+    "C5": (33, 225), "C6": (57, 225), "C15": (84, 225), "C16": (108, 225),
+    "C8": (135, 225), "C9": (159, 225), "C17": (186, 225), "C18": (210, 225),
     "J4": (293, 44), "J5": (348, 44), "J11": (293, 65), "J12": (348, 65),
     "L2": (300, 89), "L3": (300, 99), "D3": (323, 94),
     "D4": (354, 112), "C13": (338, 112), "U2": (390, 94),
@@ -111,8 +115,6 @@ def connect(pins, path, link, label, junction):
     pin_stub("J2", "1", 25)
     pin_stub("J16", "1", 33)
     pin_stub("J16", "2", 42)
-    pin_stub("C4", "1", 73)
-    pin_stub("FB1", "1", 119)
     rail([("U1", str(pin)) for pin in (4, 7, 17)], 77, 180)
     rail([("U1", str(pin)) for pin in (25, 29)], 77, 180)
     ground = [("U1", str(number)) for number in PHY_GROUND]
@@ -165,15 +167,25 @@ def connect(pins, path, link, label, junction):
     path(("Y1", "2"), g(144, 150), g(148, 150), ("Y1", "4"))
     label("GND", *g(144, 150), 0)
 
-    for refs, x in [(("C5", "C6"), 45), (("C15", "C16"), 96),
-                    (("C8", "C9"), 147), (("C17", "C18"), 198)]:
-        rail([(ref, "1") for ref in refs], x - 14, 180)
-        rail([(ref, "2") for ref in refs], x + 15, 0)
-    vdda_tap = g(152, 181)
-    path(("FB1", "2"), vdda_tap, ("C7", "1"))
-    path(vdda_tap, g(152, 177))
-    junction(*vdda_tap)
-    label("VDDA", *g(152, 177), 0)
+    for ref, pin, x, symbol_x in [("C4", "1", 85, 75), ("C7", "2", 172, 185)]:
+        dot, end = g(x, 177), g(symbol_x, 177)
+        path((ref, "1"), dot, ("FB1", pin))
+        path(end, dot)
+        junction(*dot)
+        label(pins[ref, "1"][0], *end, 0)
+        end = g(x, 197)
+        path((ref, "2"), end)
+        label("GND", *end, 0)
+
+    for (left, right), center in [(("C5", "C6"), 45), (("C15", "C16"), 96),
+                                 (("C8", "C9"), 147), (("C17", "C18"), 198)]:
+        for pin, row, symbol_row in [("1", 218, 216), ("2", 232, 235)]:
+            dot = g(center, row)
+            path((left, pin), g(center - 12, row), dot, g(center + 12, row), (right, pin))
+            end = g(center, symbol_row)
+            path(dot, end)
+            junction(*dot)
+            label(pins[left, pin][0], *end, 0)
 
     for terminal, header, x in [("J4", "J11", 270), ("J5", "J12", 326)]:
         rail([(terminal, "1"), (header, "1")], x, 180)

@@ -110,9 +110,6 @@ def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
     if style in ("resistor", "ferrite"):
         graphic = '''(rectangle (start -1.27 -0.762) (end 1.27 0.762)
           (stroke (width 0) (type default)) (fill (type background)))'''
-        if style == "ferrite":
-            graphic += '''(polyline (pts (xy -0.508 -1.27) (xy 0.508 1.27))
-              (stroke (width 0.254) (type default)) (fill (type none)))'''
     elif style == "capacitor":
         graphic = '''(polyline (pts (xy -0.635 -1.27) (xy -0.635 1.27))
           (stroke (width 0.508) (type default)) (fill (type none)))
@@ -137,7 +134,8 @@ def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
           (stroke (width 0.3) (type default)) (fill (type none)))'''
     else:
         graphic = BOX
-    names = {"tvs": ("K", "A"), "inductor": ("~", "~")}.get(style, ("1", "2"))
+    names = {"tvs": ("K", "A"), "inductor": ("~", "~"), "ferrite": ("~", "~")}.get(
+        style, ("1", "2"))
     pins = [pin_block("1", names[0], -3.81, 0, 0), pin_block("2", names[1], 3.81, 0, 180)]
     return symbol_definition(lib_id, ref, value, graphic, pins, style)
 
