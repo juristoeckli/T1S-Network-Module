@@ -672,7 +672,7 @@ def main() -> None:
         flags.append(("GND", 63.5, 191.77))
     if protected_addon:
         flags = [(net, *layout.g(x, y)) for net, x, y in [
-            ("3V3", 66, 191), ("VDDA", 157, 191), ("GND", 211, 191),
+            ("3V3", 58, 219), ("VDDA", 205, 219), ("GND", 227, 233),
             ("/RECT_P", 280, 166), ("PWR_OUT_N", 384, 166),
             ("REG_OUT", 301, 225), ("DC_OUT", 373, 225),
         ]]

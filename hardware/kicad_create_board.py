@@ -545,14 +545,14 @@ track('ADDON_P',pcbnew.F_Cu,[tap_p,padxy(L2,1)],0.30)
 track('ADDON_N',pcbnew.F_Cu,[tap_n,padxy(L3,1)],0.30)
 coil_p,bridge_p = (21.95,50.67),(17.55,52.68)
 coil_n,bridge_n = (21.89,41.73),(20.15,50.64)
-for net,coil_end,bridge_end,layer,pin,inductor in (
-    ('PWR_AC_P',coil_p,bridge_p,pcbnew.In2_Cu,'B',L2),
-    ('PWR_AC_N',coil_n,bridge_n,pcbnew.In1_Cu,'A',L3),
+for net,coil_end,bridge_end,layer,pin,inductor,bend in (
+    ('PWR_AC_P',coil_p,bridge_p,pcbnew.In2_Cu,'B',L2,(19.94,52.68)),
+    ('PWR_AC_N',coil_n,bridge_n,pcbnew.In1_Cu,'A',L3,(20.15,43.47)),
 ):
     via(net,*coil_end)
     via(net,*bridge_end)
     track(net,pcbnew.F_Cu,[padxy(inductor,2),coil_end],0.40)
-    track(net,layer,[coil_end,bridge_end],0.40)
+    track(net,layer,[coil_end,bend,bridge_end],0.40)
     track(net,pcbnew.F_Cu,[bridge_end,padxy(D3,pin)],0.40)
 
 # Local protection supply, return stitching, and thermal pad.

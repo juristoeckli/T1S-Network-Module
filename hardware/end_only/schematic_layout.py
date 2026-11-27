@@ -21,7 +21,7 @@ PHY_PINS.update({str(pin): g(-22 + 4 * i, 30) for i, pin in enumerate(PHY_GROUND
 VERTICAL = {
     "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9",
     "C13", "C14", "C15", "C16", "C17", "C18", "C19",
-    "D4", "D5", "R4", "R7", "R8", "R9", "R10",
+    "D1", "D2", "D4", "D5", "R4", "R7", "R8", "R9", "R10",
 }
 CRYSTAL_PINS = {
     "1": (-5.08, 0, 0, 3.175), "3": (5.08, 0, 180, 3.175),
@@ -53,13 +53,13 @@ ANCHORS = {ref: g(x, y) for ref, (x, y) in {
     "R1": (53, 113), "R2": (53, 124), "R3": (53, 135),
     "U1": (110, 63), "C10": (153, 45), "C11": (153, 57),
     "L1": (181, 51), "J3": (232, 51), "J10": (231, 102),
-    "D1": (211, 71), "D2": (211, 82),
+    "D1": (211, 69), "D2": (193, 82),
     "C12": (169, 105), "R5": (193, 105),
-    "Y1": (146, 135), "C1": (121, 144), "C2": (182, 144),
+    "Y1": (146, 173), "C1": (121, 182), "C2": (182, 182),
     "R4": (175, 85), "C3": (151, 90),
-    "C4": (85, 187), "FB1": (132, 177), "C7": (172, 187),
-    "C5": (33, 225), "C6": (57, 225), "C15": (84, 225), "C16": (108, 225),
-    "C8": (135, 225), "C9": (159, 225), "C17": (186, 225), "C18": (210, 225),
+    "C4": (85, 223), "FB1": (132, 213), "C7": (172, 223),
+    "C5": (77, 141), "C6": (97, 141), "C15": (119, 141), "C16": (139, 141),
+    "C8": (161, 141), "C9": (181, 141), "C17": (203, 141), "C18": (223, 141),
     "J4": (293, 44), "J5": (348, 44), "J11": (293, 65), "J12": (348, 65),
     "L2": (300, 89), "L3": (300, 99), "D3": (323, 94),
     "D4": (354, 112), "C13": (338, 112), "U2": (390, 94),
@@ -73,8 +73,9 @@ SECTIONS = [
     ("HOST INTERFACE", 18, 33, 68, 147),
     ("LAN8651B MAC-PHY", 76, 33, 139, 117),
     ("10BASE-T1S LINE INTERFACE", 143, 33, 246, 117),
-    ("25 MHz CRYSTAL AND LOAD CAPACITORS", 76, 123, 246, 159),
-    ("3.3 V SUPPLY AND LOCAL BYPASS", 18, 165, 246, 243),
+    ("LAN8651B LOCAL BYPASS", 76, 122, 246, 159),
+    ("25 MHz CRYSTAL AND LOAD CAPACITORS", 18, 164, 246, 196),
+    ("3.3 V SUPPLY FILTER", 18, 201, 246, 243),
     ("BUS TRUNK AND BENCH HEADERS", 263, 33, 447, 77),
     ("POWER EXTRACTION AND PROTECTION", 263, 82, 453, 136),
     ("DC OUTPUT SELECTION", 263, 180, 447, 243),
@@ -84,8 +85,8 @@ NOTES = [
     ("W5500 Lite socket", 22, 38),
     ("R5 fitted at a segment end only", 148, 114),
     ("J10 parallels J3", 211, 112),
-    ("VDDP pin 7", 33, 211), ("VDDP pin 17", 82, 211),
-    ("VDDAU pin 25", 131, 211), ("VDDA pin 29", 185, 211),
+    ("VDDP pin 7", 77, 131), ("VDDP pin 17", 119, 131),
+    ("VDDAU pin 25", 161, 131), ("VDDA pin 29", 203, 131),
     ("Removable twisted pair: J12.1 to J10.1, J12.2 to J10.2", 268, 73),
     ("J15 shunt 1-2: protected raw DC. 2-3: buck output.", 268, 236),
     ("PWR_OUT_N is the floating addon return.", 268, 240),
@@ -93,6 +94,11 @@ NOTES = [
 
 
 def connect(pins, path, link, label, junction):
+    def label_branch(net, tap, end):
+        path(tap, (tap[0], end[1]), end)
+        junction(*tap)
+        label(net, *end, 180 if end[0] < tap[0] else 0)
+
     def pin_stub(ref, pin, x):
         key = ref, pin
         endpoint = (g(x, 0)[0], pins[key][1][1])
@@ -135,53 +141,55 @@ def connect(pins, path, link, label, junction):
         label(pins["U1", u][0], *g(143, 45 if u == "30" else 57), 0)
         label(pins[cap, "2"][0], *g(165, 45 if u == "30" else 57), 0)
 
-    for port, y, dx, diode in [("1", 45, 199, "D1"), ("2", 57, 194, "D2")]:
+    for port, y, dx, diode in [("1", 45, 211, "D1"), ("2", 57, 193, "D2")]:
         dot = g(dx, y)
         target_y = pins["J3", port][1][1]
         x = g(221 if port == "1" else 224, 0)[0]
         path(("L1", port), dot, (x, dot[1]), (x, target_y), ("J3", port))
-        diode_y = pins[diode, "1"][1][1]
-        path(dot, (dot[0], diode_y), (diode, "1"))
-        junction(*dot)
-        label(pins["J3", port][0], *dot, 0)
+        path(dot, (diode, "1"))
+        end = g(dx, 76 if port == "1" else 91)
+        path((diode, "2"), end)
+        label("GND", *end, 0)
+        label_branch(pins["J3", port][0], dot, g(dx + 4, y - 5))
     link(("C12", "2"), ("R5", "1"), name=False)
     label(pins["R5", "1"][0], *g(181, 105), 0)
     for pin, ref, x, y, net in [("26", "R4", 175, 76, "RBIAS"),
                                ("21", "C3", 151, 80, "CCOMP")]:
-        path(("U1", pin), g(x, y), (ref, "1"))
-        label(net, g(141, 0)[0], g(0, y)[1], 0)
+        tap = g(141, y)
+        path(("U1", pin), tap, g(x, y), (ref, "1"))
+        label_branch(net, tap, g(145, y - 3 if ref == "R4" else y + 4))
         end = g(x, 94 if ref == "R4" else 101)
         path((ref, "2"), end)
         label("GND", *end, 0)
 
     for pin, ref, x, far_x in [("1", "C1", 121, 108), ("3", "C2", 182, 193)]:
-        tap = g(x, 135)
-        end = g(far_x, 135)
+        tap = g(x, 173)
+        end = g(far_x, 173)
         path(("Y1", pin), tap, end)
         path(tap, (ref, "1"))
         junction(*tap)
         net = pins["Y1", pin][0]
         label(net, *end, 180 if pin == "1" else 0)
-        path((ref, "2"), g(x, 153))
-        label("GND", *g(x, 153), 0)
-    path(("Y1", "2"), g(144, 150), g(148, 150), ("Y1", "4"))
-    label("GND", *g(144, 150), 0)
+        path((ref, "2"), g(x, 191))
+        label("GND", *g(x, 191), 0)
+    path(("Y1", "2"), g(144, 188), g(148, 188), ("Y1", "4"))
+    label("GND", *g(144, 188), 0)
 
     for ref, pin, x, symbol_x in [("C4", "1", 85, 75), ("C7", "2", 172, 185)]:
-        dot, end = g(x, 177), g(symbol_x, 177)
+        dot, end = g(x, 213), g(symbol_x, 213)
         path((ref, "1"), dot, ("FB1", pin))
         path(end, dot)
         junction(*dot)
         label(pins[ref, "1"][0], *end, 0)
-        end = g(x, 197)
+        end = g(x, 233)
         path((ref, "2"), end)
         label("GND", *end, 0)
 
-    for (left, right), center in [(("C5", "C6"), 45), (("C15", "C16"), 96),
-                                 (("C8", "C9"), 147), (("C17", "C18"), 198)]:
-        for pin, row, symbol_row in [("1", 218, 216), ("2", 232, 235)]:
+    for (left, right), center in [(("C5", "C6"), 87), (("C15", "C16"), 129),
+                                 (("C8", "C9"), 171), (("C17", "C18"), 213)]:
+        for pin, row, symbol_row in [("1", 136, 134), ("2", 147, 150)]:
             dot = g(center, row)
-            path((left, pin), g(center - 12, row), dot, g(center + 12, row), (right, pin))
+            path((left, pin), g(center - 10, row), dot, g(center + 10, row), (right, pin))
             end = g(center, symbol_row)
             path(dot, end)
             junction(*dot)
@@ -208,16 +216,18 @@ def connect(pins, path, link, label, junction):
     label("/RECT_P", *g(342, 89), 0)
     path(g(369, 89), ("R7", "1"))
     junction(*g(369, 89))
-    for upper, lower, pin, tap_row, bend_x in [
-        ("R7", "R8", "2", 102, 377),
-        ("R8", "R9", "3", 116, 380),
+    for upper, lower, pin, tap_row, bend_x, label_x in [
+        ("R7", "R8", "2", 102, 377, 373),
+        ("R8", "R9", "3", 116, 380, 380),
     ]:
         tap = g(369, tap_row)
         chip_pin = "U2", pin
         path((upper, "2"), tap, (lower, "1"))
-        path(tap, g(bend_x, tap_row), (g(bend_x, 0)[0], pins[chip_pin][1][1]), chip_pin)
+        bend = g(bend_x, tap_row)
+        label_tap = g(label_x, tap_row)
+        path(tap, label_tap, bend, (bend[0], pins[chip_pin][1][1]), chip_pin)
         junction(*tap)
-        label(pins[chip_pin][0], *g(370, tap_row), 0)
+        label_branch(pins[chip_pin][0], label_tap, g(label_x + 2, tap_row + 2))
     path(("R9", "2"), g(369, 131))
     label("PWR_OUT_N", *g(369, 131), 0)
     path(("U2", "10"), g(421, 89), g(440, 89), g(449, 89))
@@ -234,10 +244,10 @@ def connect(pins, path, link, label, junction):
     for pin, ref, x, end_y in [("7", "R10", 403, 123), ("8", "C19", 415, 136)]:
         key = "U2", pin
         corner = g(x, 0)[0], pins[key][1][1]
-        path(key, corner, (ref, "1"))
-        # Keep the routed PCB's net name on the connected branch.
-        label_at = g(x, 106) if pin == "7" else (g(403, 0)[0], corner[1])
-        label(pins[key][0], *label_at, 0)
+        tap = g(x, 107 if pin == "7" else 102)
+        path(key, corner, tap, (ref, "1"))
+        end_label = g(407, 107) if pin == "7" else g(413, 102)
+        label_branch(pins[key][0], tap, end_label)
         end = g(x, end_y)
         path((ref, "2"), end)
         label("PWR_OUT_N", *end, 0)
