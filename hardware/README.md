@@ -168,7 +168,7 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 - Microchip AN1848, PoDL in 10BASE-T1S systems: https://onlinedocs.microchip.com/oxy/GUID-EE625E6A-B59C-4CC5-A378-0E964C859B33-en-US-7/GUID-048C1919-D515-4927-8F56-3522793B0CE3.html
 - Comchip CDBHM Schottky bridge datasheet: https://www.comchiptech.com/admin/files/product/CDBHM120L-HF%20Thru.%20CDBHM1100L-HF%20RevD.pdf
 - Murata 100 nF 100 V X7R capacitor references: https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM188R72A104MA35-01A.pdf and https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/dynamic-model/component-list-d-mlcc-2506.ashx?cvid=20250805040419000000&la=en-us
-- Panasonic EZA-EG3W11AV ESD suppressor, 50 V rating: https://na.industrial.panasonic.com/products/circuit-protection/non-linear-resistors/lineup/esd-suppressor/series/70466
+- D1 and D2 use the non-polar Panasonic EZAEG3W11AV suppressor (50 V rated). Pad 1 connects to the respective bus line and pad 2 to host GND. The pad numbers do not indicate polarity. [Panasonic datasheet](https://industrial.panasonic.com/cdbs/www-data/pdf/AWD0000/AWD0000C26.pdf)
 - Microchip LAN8650/1 data sheet, Section 8.7 reference schematics: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/DataSheets/LAN8650-1-Data-Sheet-60001734.pdf
 - Microchip LAN8650/1 hardware design checklist: https://ww1.microchip.com/downloads/aemDocuments/documents/AIS/ProductDocuments/UserGuides/LAN8650-1-Hardware-Design-Checklist-UG-60001746.pdf
 - USR-ES1/W5500 Lite dimensions: https://www.pusr.com/download/datasheet/USR-ES1_datasheet.pdf

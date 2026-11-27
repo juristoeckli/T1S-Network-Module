@@ -70,6 +70,8 @@ The extraction circuit targets **250 mA steady-state** from the bus. Use a float
 
 ## Visual schematics
 
+[Print-ready A2 schematic (PDF)](hardware/kicad/T1S_W5500_Lite.pdf)
+
 ```mermaid
 flowchart LR
     J4["J4 T1S IN"] --- TRUNK["J12 trunk tap"] --- J5["J5 T1S THROUGH"]

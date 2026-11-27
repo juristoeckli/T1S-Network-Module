@@ -14,6 +14,7 @@ __pycache__/
 /HANDOFF.md
 /hardware/end_only/*
 !/hardware/end_only/create_schematic.py
+!/hardware/end_only/schematic_layout.py
 !/hardware/end_only/export_gerbers.py
 !/hardware/end_only/prototype/
 
@@ -26,6 +27,7 @@ __pycache__/
 !/hardware/kicad/board_3d_top.png
 !/hardware/kicad/board_3d_bottom.png
 !/hardware/kicad/T1S_W5500_Lite.svg
+!/hardware/kicad/T1S_W5500_Lite.pdf
 
 # OS metadata
 Thumbs.db
