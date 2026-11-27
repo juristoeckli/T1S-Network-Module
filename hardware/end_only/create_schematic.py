@@ -485,7 +485,7 @@ def main() -> None:
         if ref == "U1": kind, lib_id, pin_numbers = "LAN8651", ids["LAN8651"], [str(i) for i in range(1, 34)]
         elif ref == "U2": kind, lib_id, pin_numbers = "EF", ids["EF"], list(efuse_pins)
         elif ref in ("J1", "J2"): kind, lib_id, pin_numbers = "J6", ids["J6"], [str(i) for i in range(1, 7)]
-        elif ref in ("JTERM", "J9", "J15"): kind, lib_id, pin_numbers = "J3", ids["J3"], ["1", "2", "3"]
+        elif ref in ("JTERM", "J9", "J15", "J17"): kind, lib_id, pin_numbers = "J3", ids["J3"], ["1", "2", "3"]
         elif ref in ("J3", "J4", "J5", "J6", "J10", "J11", "J12", "J13", "J16"):
             kind, lib_id, pin_numbers = "J2", ids["J2"], ["1", "2"]
         elif ref == "J8": kind, lib_id, pin_numbers = "J3", ids["BUCK"], ["1", "2", "3"]

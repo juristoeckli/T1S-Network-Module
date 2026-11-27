@@ -12,12 +12,12 @@ Connector functions are shown in the schematic's `Function` field. The BOM group
 C10/C11 and C12 have separate BOM entries. C10/C11 are soft termination X7S parts in the PHY coupling path. C12 is the X7R part in the termination branch. TDK lists the specified C10/C11 part as not recommended for new designs. Confirm availability and qualify any substitute as a matched pair. A blank MPN elsewhere indicates that the design specifies the value and footprint and leaves vendor selection open. [TDK part status and specifications](https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1608X7S2A104M080AE)
 - [Electrical rule check](erc.json) and [PCB checks and schematic comparison](drc.json)
 
-For a segment-end module, fit R5 on the bottom. The default BOM leaves it unpopulated. J15 selects the DC source at J6 and its bench header J13. Use one 2-pin shunt on 1–2 for the protected raw rail or on 2–3 for the buck module fitted in J8. Change the shunt with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.
+Fit R5 on all boards. On J17, use a 2-pin shunt on 1–2 to enable termination at a physical segment end. Park it on 2–3 or remove it at an intermediate node. J15 selects the DC source at J6 and J13. Use a separate 2-pin shunt on 1–2 for the protected raw rail or on 2–3 for the buck module fitted in J8. Change shunts with power disconnected. The 250 mA target applies to the extraction branch. Check output voltage, temperature, and T1S communication on a first article.
 
 ### Through-hole assembly
 
 - Install J1 and J2 on the bottom with the long pins facing the ESP socket. Pin spacing, hole positions, and pin assignments match the preceding layout.
-- Install J3–J6, J8, J15, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s D4, D5, C13 and C14 and the main board’s small bypass components on the bottom.
+- Install J3–J6, J8, J15, J17, and the optional 2.54 mm headers J10–J13 and J16 on the top. The SMD placement file lists the addon’s D4, D5, C13 and C14 and the main board’s small bypass components and R5 on the bottom.
 - J10 parallels J3, J11 parallels J4, J12 parallels J5, and J13 parallels J6. Both pins match their terminal's numbering and carry the same voltage.
 - J16 exposes the host supply on the main board. Its labeled pins are 1 (`GND`) and 2 (`3V3`).
 - J5 faces J3 across the breakaway. J12 and J10 provide the removable T1S connection before or after separation. Use a short twisted-pair harness wired 1→1 (P) and 2→2 (N). Remove it with power disconnected before snapping the boards apart. J4 aligns with J5 at the far end, and J6 faces left. The J8 socket runs along the left edge. Check the buck module’s installed body clearance separately from the socket footprint.
@@ -82,7 +82,7 @@ Host and support nets:
 
 At U1's `TRXP` and `TRXN` pins, C10 and C11 are 100 nF, 100 V series coupling capacitors. The main pair stays on the front copper through the coupling capacitors, choke, in-line ESD pads and J10 to J3. The copper pours have a cutout under the bus section. The addon trunk uses an adjacent pair on the bottom through the center of the addon and changes layers at the facing J5 connector to preserve P/N pin order. The `T1S MDI` net class identifies these pairs in KiCad. Have the fabricator review the actual stackup against the 100 Ω differential target. The current geometry has no measured impedance result. [Microchip AN6174](https://www.microchip.com/en-us/application-notes/an6174)
 
-The CAD copper-length difference is 0.09 mm from U1 to J3. Both crystal traces stay on the front and run directly from U1 to Y1 in about 4.4 and 5.1 mm.
+The front-layer pair runs parallel through the J10 annular rings and fans out to accommodate the pad spacing at the PHY, choke, ESD suppressors and screw terminal. Both crystal traces stay on the front and run directly from U1 to Y1 in about 4.4 and 5.1 mm.
 
 ### Drop length budget
 
@@ -90,12 +90,12 @@ Use **100 mm maximum from the physical T-junction to the LAN8651 pins** as the p
 
 | Drop connection | Longest PCB copper path to U1 | External drop cable target |
 | --- | ---: | ---: |
-| External T-junction to J3, main board only | 14.7 mm | ≤80 mm |
+| External T-junction to J3, main board only | Approximately 15 mm | ≤80 mm |
 | J4/J5 used as main-bus in/out, with J12 as the local branch | J12/J10 harness plus main-board path | Keep J4/J5 inline and size the harness to keep the installed branch within 100 mm |
 
 If the addon also sits on a drop cable from an external T-junction, include that cable, the addon traces, and the J12-to-J10 harness in the same 100 mm budget.
 
-R5 provides **100 Ω differential end termination** in series with C12, a 100 nF, 100 V DC-blocking capacitor. Populate R5 only for a physical segment end. The single-resistor implementation is a simplified differential termination. AN1718 describes split termination and common-mode options for systems that require them. [Microchip AN1718](https://www.microchip.com/en-us/application-notes/an1718)
+R5 provides **100 Ω differential end termination** in series with C12, a 100 nF, 100 V DC-blocking capacitor. J17 closes this branch when pins 1–2 are shunted. Pin 3 is electrically open and provides a parking position. AN1718 describes split termination and common-mode options for systems that require them. [Microchip AN1718](https://www.microchip.com/en-us/application-notes/an1718)
 
 The connector ESD suppressors D1/D2 are rated for 50 V DC, above the stated 24 V bus voltage. Keep the maximum steady bus voltage, including supply tolerance, below that rating. The bus and output terminals are not surge-protected power inputs; validate the injector, cable, transients, and ESD protection for the actual installation. The interface itself remains powered from the host header. The discrete inductor extraction branch is application-specific and needs bench validation for data integrity, heating, and output voltage before use.
 
@@ -104,7 +104,7 @@ Reserve footprints for the remaining Microchip AN1718 bus interface network:
 - Low-capacitance ESD protection adjacent to the connector.
 - Optional common-mode choke footprint, with 0 Ω bypass footprints so it can be omitted during EMC tuning.
 - Optional 10 kΩ common-mode damping resistors.
-- **Bus-end termination.** C12 (100 nF, 100 V) and R5 (100 Ω, 1%) are in series across the pair. Use the R5 population option at the two physical ends of a segment.
+- **Bus-end termination.** C12 (100 nF, 100 V) and R5 (100 Ω, 1%) are in series across the pair. Set J17 to 1–2 at each physical end of the segment.
 
 Per Microchip's layout guide, place the ESD parts at the connector, keep the PHY-to-connector pair short and matched, and minimize ground copper under the common-mode choke. Termination and protection parts should be selected against the cable, surge, ESD, and EMC requirements of the final installation.
 
@@ -139,11 +139,12 @@ A top-view zone drawing is in `W5500_Lite_T1S_layout.svg`. It is a placement con
 | D1, D2 | Panasonic EZAEG3W11AV, 50 V rated ESD suppressor | 0603 | Fit; verify bus transients stay within rating |
 | L_CMC | Common-mode choke | 4-pad SMD | Optional / tune |
 | R_CM1, R_CM2 | 10 kΩ | 1206 | Optional / tune |
-| R5 / R_TERM | Yageo RC1206FR-07100RL, 100 Ω, 1%, 0.25 W | 1206 | End nodes only; AC-coupled through C12 |
+| R5 / R_TERM | Yageo RC1206FR-07100RL, 100 Ω, 1%, 0.25 W | 1206 | Fit on all boards. AC-coupled through C12, switched by J17 |
 | J3–J6 | Phoenix Contact 1984617, PT 1,5/2-3,5-H, 2-position 3.5 mm pitch | Through-hole screw terminal | T1S bus, T1S in, T1S through and DC out respectively |
 | J8 | 3-pin female socket for buck module | 2.54 mm lead pitch, through-hole | 1=VIN, 2=GND, 3=VOUT; confirm module pinout and voltage range |
 | J10–J13 | 2-pin male bench headers | 2.54 mm pitch, through-hole | J3–J6 equivalents, respectively |
 | J15 | 3-pin male header and one 2-pin shunt | 2.54 mm pitch, through-hole | 1–2 filtered DC, 2–3 buck output |
+| J17 | 3-pin male header and one 2-pin shunt | 2.54 mm pitch, through-hole | 1–2 termination on, 2–3 parked/off |
 | J16 | 2-pin male bench header | 2.54 mm pitch, through-hole | 1 GND, 2 host 3.3 V |
 | L2, L3 | Coilcraft LPS4018-473MRC, 47 µH | 4 × 4 mm shielded SMD | Use an identical pair and check match and heating under load |
 | D3 | Comchip CDBHM160L-HF Schottky bridge | MBS, 60 V, 1 A | Optional power extraction |
