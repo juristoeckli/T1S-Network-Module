@@ -308,8 +308,13 @@
 )
 (property "ki_keywords" "ferrite" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (symbol "Ferrite_1_1"
-    (rectangle (start -1.27 -0.762) (end 1.27 0.762)
-          (stroke (width 0) (type default)) (fill (type background)))
+    (polyline (pts (xy -2.16 -1.68) (xy -0.31 -2.77)
+          (xy 2.26 1.70) (xy 0.41 2.77) (xy -2.16 -1.68))
+          (stroke (width 0.254) (type default)) (fill (type none)))
+        (polyline (pts (xy -1.27 0) (xy -1.19 0))
+          (stroke (width 0.254) (type default)) (fill (type none)))
+        (polyline (pts (xy 1.27 0) (xy 1.29 0))
+          (stroke (width 0.254) (type default)) (fill (type none)))
     (pin passive line
   (at -3.8100 0.0000 0)
   (length 2.5400)

@@ -107,9 +107,17 @@ def connector_symbol(lib_id: str, ref: str, value: str, count: int,
 
 
 def two_pin_symbol(lib_id: str, ref: str, value: str, style: str) -> str:
-    if style in ("resistor", "ferrite"):
+    if style == "resistor":
         graphic = '''(rectangle (start -1.27 -0.762) (end 1.27 0.762)
           (stroke (width 0) (type default)) (fill (type background)))'''
+    elif style == "ferrite":
+        graphic = '''(polyline (pts (xy -2.16 -1.68) (xy -0.31 -2.77)
+          (xy 2.26 1.70) (xy 0.41 2.77) (xy -2.16 -1.68))
+          (stroke (width 0.254) (type default)) (fill (type none)))
+        (polyline (pts (xy -1.27 0) (xy -1.19 0))
+          (stroke (width 0.254) (type default)) (fill (type none)))
+        (polyline (pts (xy 1.27 0) (xy 1.29 0))
+          (stroke (width 0.254) (type default)) (fill (type none)))'''
     elif style == "capacitor":
         graphic = '''(polyline (pts (xy -0.635 -1.27) (xy -0.635 1.27))
           (stroke (width 0.508) (type default)) (fill (type none)))
